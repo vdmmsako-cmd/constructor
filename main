@@ -1,0 +1,758 @@
+<!-- ============================================================
+     Конструктор замовлення друку на одязі — для Google Sites
+     Вставка: Google Sites → Вставити → Вбудувати → «Код вбудовування»
+     Ціни, кольори, зони — у блоці CONFIG нижче.
+     ============================================================ -->
+<div id="pc-app">
+<style>
+#pc-app{
+  --ink:#1d2433; --muted:#6b7385; --line:#e4e7ee; --bg:#f6f7fa; --card:#fff;
+  --accent:#ff5a36; --accent-soft:#fff0ec; --emb:#2f6fed; --ok:#1f9d55; --bad:#c2372e;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:var(--bg); line-height:1.4; font-size:15px;
+  padding:16px; box-sizing:border-box; border-radius:16px;
+}
+#pc-app *{box-sizing:border-box}
+#pc-app h2{font-size:22px;margin:0 0 4px}
+#pc-app .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+#pc-app .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){#pc-app .grid{grid-template-columns:1fr}}
+#pc-app .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+#pc-app .step{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:12px}
+#pc-app .num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+#pc-app .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#pc-app .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#pc-app .opt{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;transition:.15s}
+#pc-app .opt:hover{border-color:#c5cad6}
+#pc-app .opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#pc-app .opt svg{width:34px;height:38px;flex:none}
+#pc-app .opt b{display:block;font-size:13.5px;line-height:1.25}
+#pc-app .opt small{color:var(--muted);font-size:11.5px}
+#pc-app .swatches{display:flex;flex-wrap:wrap;gap:10px}
+#pc-app .sw{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;font:inherit;color:inherit;padding:0;width:64px}
+#pc-app .sw i{width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:block;transition:.15s}
+#pc-app .sw.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+#pc-app .sw span{font-size:11px;text-align:center;color:var(--muted)}
+#pc-app .sw.on span{color:var(--ink);font-weight:600}
+#pc-app .zone{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;transition:.15s}
+#pc-app .zone.on{border-color:var(--ink)}
+#pc-app .zone-h{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+#pc-app .zone-h input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+#pc-app .zone-h .zn{font-weight:600;flex:1}
+#pc-app .zone-h .zp{font-size:13px;color:var(--muted)}
+#pc-app .zone-b{display:none;margin-top:10px;padding-left:28px}
+#pc-app .zone.on .zone-b{display:block}
+#pc-app .seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:8px}
+#pc-app .seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+#pc-app .seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#pc-app .seg button:disabled{opacity:.4;cursor:not-allowed}
+#pc-app .chips{display:flex;flex-wrap:wrap;gap:6px}
+#pc-app .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+#pc-app .chip small{color:var(--muted);font-size:11px;margin-left:3px}
+#pc-app .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#pc-app .chip.on small{color:#c9cede}
+#pc-app .chip:disabled{opacity:.35;cursor:not-allowed}
+#pc-app .upl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#pc-app .upbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #b9bfcc;border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer;background:#fff;font-weight:600}
+#pc-app .upbtn:hover{border-color:var(--ink)}
+#pc-app .upbtn input{display:none}
+#pc-app .art{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:5px 8px;font-size:12.5px;max-width:100%}
+#pc-app .art img{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)}
+#pc-app .art .nm{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pc-app .art .rm{border:0;background:none;cursor:pointer;font-size:16px;color:var(--muted);padding:0 2px}
+#pc-app .q{font-size:11.5px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+#pc-app .q.good{background:#e3f5ea;color:var(--ok)}
+#pc-app .q.mid{background:#fff3d6;color:#9a6b00}
+#pc-app .q.low{background:#fde7e7;color:var(--bad)}
+#pc-app .qty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pc-app .qty input{width:100px;font:inherit;font-size:18px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;text-align:center}
+#pc-app .qty .pm{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+#pc-app .sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+#pc-app .sizes label{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted)}
+#pc-app .sizes input{width:100%;font:inherit;padding:6px;border:1.5px solid var(--line);border-radius:8px;text-align:center}
+#pc-app details summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:12px}
+#pc-app .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+#pc-app .warn{font-size:13px;background:#fff7e0;border:1px solid #f3dc94;border-radius:10px;padding:8px 10px;margin-top:10px}
+#pc-app .sum{position:sticky;top:12px}
+#pc-app .mock{display:flex;gap:6px;justify-content:center;background:var(--bg);border-radius:12px;padding:10px 4px 4px;cursor:zoom-in;position:relative}
+#pc-app .mock figure{margin:0;text-align:center;flex:1;max-width:200px}
+#pc-app .mock figcaption,#pc-app .modal figcaption{font-size:11px;color:var(--muted)}
+#pc-app .mock svg,#pc-app .modal svg{width:100%;height:auto;display:block}
+#pc-app .zoom{position:absolute;right:8px;top:8px;font-size:11px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 7px;color:var(--muted)}
+#pc-app .modal{position:fixed;inset:0;background:rgba(20,24,33,.72);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#pc-app .modal.on{display:flex}
+#pc-app .modal .box{background:#fff;border-radius:16px;padding:16px;max-width:900px;width:100%;max-height:100%;overflow:auto;position:relative}
+#pc-app .modal .views{display:flex;gap:12px;justify-content:center}
+#pc-app .modal figure{margin:0;flex:1;max-width:420px;text-align:center;background:var(--bg);border-radius:12px;padding:10px}
+#pc-app .modal .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--muted)}
+#pc-app .lines{margin:14px 0 8px;font-size:13.5px}
+#pc-app .ln{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+#pc-app .ln span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#pc-app .big{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+#pc-app .big .t{font-size:13px;color:var(--muted)}
+#pc-app .big .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+#pc-app .unit{display:flex;justify-content:space-between;font-size:14px;margin-top:2px}
+#pc-app .up{background:var(--accent-soft);border-radius:10px;padding:9px 11px;font-size:13px;margin-top:12px}
+#pc-app .up b{color:var(--accent)}
+#pc-app .tiers{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+#pc-app .tiers td,#pc-app .tiers th{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}
+#pc-app .tiers th{color:var(--muted);font-weight:500}
+#pc-app .tiers td:first-child,#pc-app .tiers th:first-child{text-align:left}
+#pc-app .tiers tr.cur td{font-weight:700;background:var(--bg)}
+#pc-app .f{display:grid;gap:8px}
+#pc-app .f input,#pc-app .f textarea{width:100%;font:inherit;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+#pc-app .f textarea{min-height:64px;resize:vertical}
+#pc-app .f input.bad{border-color:#e5484d}
+#pc-app .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+#pc-app .chk input{width:18px;height:18px;accent-color:var(--ink);margin:1px 0 0}
+#pc-app .btn{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
+#pc-app .btn.pri{background:var(--accent);color:#fff}
+#pc-app .btn.pri:disabled{opacity:.6;cursor:wait}
+#pc-app .btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+#pc-app .msg{font-size:13.5px;margin-top:8px;text-align:center}
+#pc-app .disc{font-size:11.5px;color:var(--muted);margin-top:10px}
+</style>
+
+<h2>Конструктор замовлення</h2>
+<p class="sub">Оберіть виріб, нанесення та кількість — ціна порахується одразу. Завантажте свій макет, щоб побачити, як він виглядатиме.</p>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <div class="step"><span class="num">1</span>Виріб</div>
+      <div class="tabs" id="pc-groups"></div>
+      <div class="opts" id="pc-products"></div>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">2</span>Колір: <span id="pc-colorname" style="font-weight:500"></span></div>
+      <div class="swatches" id="pc-colors"></div>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">3</span>Зони, нанесення і макет</div>
+      <div id="pc-zones"></div>
+      <div class="hint">ДТФ — повнокольоровий друк, підходить для фото й градієнтів. Вишивка — преміальний вигляд, найкраща для логотипів до А5. Макет: PNG з прозорим фоном, 300 dpi, або векторний файл (PDF, AI, SVG).</div>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">4</span>Кількість</div>
+      <div class="qty">
+        <button class="pm" type="button" data-d="-1">−</button>
+        <input id="pc-qty" type="number" min="1" step="1" inputmode="numeric">
+        <button class="pm" type="button" data-d="1">+</button>
+        <span style="font-size:14px;color:var(--muted)">шт</span>
+      </div>
+      <div class="chips" id="pc-qchips" style="margin-top:10px"></div>
+      <details id="pc-sizedet">
+        <summary>Розподілити по розмірах (необов'язково)</summary>
+        <div class="sizes" id="pc-sizes"></div>
+        <div class="hint">Якщо заповнити розміри, кількість порахується автоматично.</div>
+      </details>
+      <div id="pc-qwarn"></div>
+    </div>
+  </div>
+
+  <div class="sum">
+    <div class="card">
+      <div class="mock" id="pc-mock" title="Збільшити"></div>
+      <div class="lines" id="pc-lines"></div>
+      <div class="unit"><span>Ціна за 1 шт</span><b id="pc-unit"></b></div>
+      <div class="big"><span class="t">Разом за <span id="pc-qtyl"></span></span><span class="v" id="pc-total"></span></div>
+      <div id="pc-up"></div>
+      <table class="tiers" id="pc-tiers"></table>
+    </div>
+    <div class="card">
+      <div class="step"><span class="num">5</span>Оформити заявку</div>
+      <div class="f">
+        <input id="pc-name" placeholder="Ім'я *" autocomplete="name">
+        <input id="pc-phone" placeholder="Телефон *" type="tel" autocomplete="tel">
+        <input id="pc-contact" placeholder="Telegram / Viber / e-mail">
+        <input id="pc-link" placeholder="Посилання на макет (якщо файл великий)">
+        <label class="chk"><input type="checkbox" id="pc-design"><span>Потрібна розробка макету <span id="pc-dfee" style="color:var(--muted)"></span></span></label>
+        <textarea id="pc-comment" placeholder="Коментар: терміни, побажання…"></textarea>
+      </div>
+      <button class="btn pri" type="button" id="pc-send">Надіслати заявку</button>
+      <button class="btn sec" type="button" id="pc-copy">Скопіювати розрахунок</button>
+      <div class="msg" id="pc-msg"></div>
+      <div class="disc">Розрахунок попередній. Остаточну ціну підтвердить менеджер після перевірки макету.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pc-modal"><div class="box"><button class="x" type="button" data-close="1">×</button><div class="views" id="pc-mviews"></div></div></div>
+
+<script>
+(function(){
+/* ======================= CONFIG — редагуйте тут ======================= */
+var ADULT = ['XS','S','M','L','XL','XXL','3XL'];
+var KIDS  = ['98','110','122','134','146','158'];
+var C = { // кольори (назва, hex) — замініть на свої реальні
+  white:['Білий','#ffffff'], black:['Чорний','#1b1b1d'], melange:['Сірий меланж','#b9bcc2'], navy:['Темно-синій','#1f2a44'],
+  beige:['Бежевий','#e3d3b8'], khaki:['Хакі','#6b6b4a'], red:['Червоний','#c62f2f'], milk:['Молочний','#f3ecdf'],
+  graphite:['Графіт','#4a4d55'], blue:['Синій','#2b5bb8'], green:['Зелений','#2f7d5b'], teal:['Бірюзовий','#2aa1a8'],
+  bordo:['Бордо','#6e1f2e'], natural:['Натуральний','#eadfc8'], orange:['Помаранчевий','#ff7a1a'], lime:['Жовтий','#d8f03a']
+};
+
+var CONFIG = {
+  currency: 'грн',
+  minQty: 10,                       // мінімальна партія
+  tiers: [10, 20, 50, 100, 500],    // пороги з прайсу
+  designFee: 300,                   // розробка макету, разово
+  maxFileMB: 15,                    // ліміт на один файл макету
+  // Куди надсилати заявку (заповніть хоча б одне):
+  webhookUrl: '',                   // URL Google Apps Script (див. apps-script.gs) — заявки + файли в Google Drive
+  email: '',                        // напр. 'orders@yourbrand.com'
+  telegram: '',                     // напр. 'yourbrand_manager'
+
+  groups: [
+    ['tees',  'Футболки'],
+    ['warm',  'Світшоти, худі'],
+    ['work',  'Робочий і медичний'],
+    ['acc',   'Аксесуари']
+  ],
+
+  // Ціни з прайсу «04.09. Прайс». Масив = ціна за 1 шт для 10 / 20 / 50 / 100 / 500 шт.
+  // garment — без нанесення; bundle — виріб + 1 нанесення ДТФ потрібного формату.
+  // * — ціни «без принта» в прайсі немає, розраховано як (ціна з А7 − ДТФ А7).
+  products: {
+    basic:   { group:'tees', name:'Футболка базова', note:'155 г/м²', shape:'tee',
+      garment:[280,267,240,224,210],
+      bundle:{ A6:[305,291,262,244,229], A5:[362,332,307,277,249], A4:[366,349,329,307,281], A3:[497,465,437,401,353] },
+      colors:['white','black','melange','navy','beige','khaki','red'], sizes:ADULT },
+    premium: { group:'tees', name:'Футболка преміум', note:'190 г/м²', shape:'tee',
+      garment:[355,340,315,295,280],
+      bundle:{ A6:[417,398,369,345,325], A5:[429,410,380,355,335], A4:[454,433,402,376,355], A3:[504,480,445,416,396] },
+      colors:['white','black','milk','graphite','navy'], sizes:ADULT },
+    oversize:{ group:'tees', name:'Футболка оверсайз', note:'вільний крій', shape:'over',
+      garment:[354,335,315,273,248],
+      bundle:{ A6:[427,403,379,332,255], A5:[466,440,414,363,268], A4:[545,515,485,424,297], A3:[704,665,626,547,353] },
+      colors:['white','black','milk','graphite','beige','khaki'], sizes:ADULT },
+    kids:    { group:'tees', name:'Футболка дитяча', note:'дитяча', shape:'kids',
+      garment:[228,219,208,182,145], /* * */
+      bundle:{ A7:[279,264,248,217,180], A6:[301,284,267,234,188], A5:[340,321,302,265,201], A4:[419,396,373,326,228], A3:[578,546,514,449,282] },
+      colors:['white','black','melange','navy','red'], sizes:KIDS },
+    polo:    { group:'tees', name:'Поло', note:'короткий рукав', shape:'polo',
+      garment:[489,465,440,385,375], /* * */
+      bundle:{ A7:[540,510,480,420,410], A6:[562,530,499,437,418], A5:[601,568,534,468,431], A4:[680,643,605,529,458], A3:[839,792,746,652,512] },
+      colors:['white','black','navy','graphite','red'], sizes:ADULT },
+    pololong:{ group:'tees', name:'Поло довгий рукав', note:'довгий рукав', shape:'pololong',
+      garment:[825,781,759,731.5,704],
+      bundle:{ A6:[887,839,813,782,749], A5:[899,851,824,792,759], A4:[924,874,846,812,779], A3:[974,921,889,852,820] },
+      colors:['white','black','navy'], sizes:ADULT },
+    longsleeve:{ group:'tees', name:'Лонгслів', note:'довгий рукав', shape:'long',
+      garment:[381,363,344,301,247], /* * */
+      bundle:{ A7:[432,408,384,336,282], A6:[454,428,403,353,290], A5:[493,466,438,384,303], A4:[572,541,509,445,330], A3:[731,690,650,568,384] },
+      colors:['white','black','melange','navy'], sizes:ADULT },
+
+    sweat:   { group:'warm', name:'Світшот', note:'тринитка', shape:'sweat',
+      garment:[693,658,622,569,564], /* * */
+      bundle:{ A7:[744,703,662,604,599], A6:[762,720,678,618,606], A5:[802,757,713,650,635], A4:[881,832,783,685,664], A3:[1040,982,924,809,720] },
+      colors:['black','melange','navy','beige','khaki','white'], sizes:ADULT },
+    hoodie:  { group:'warm', name:'Худі', note:'з капюшоном', shape:'hoodie',
+      garment:[785,745,703,690,683], /* * */
+      bundle:{ A7:[836,790,743,725,718], A6:[854,807,759,740,740], A5:[894,844,794,775,753], A4:[973,919,865,843,782], A3:[1131,1068,1006,980,838] },
+      colors:['black','melange','navy','beige','khaki','white'], sizes:ADULT },
+    zip:     { group:'warm', name:'Худі на замку', note:'на блискавці', shape:'zip',
+      garment:[1266,1198.48,1122.52,1080.32,1012.8], bundle:{},
+      colors:['black','melange','navy'], sizes:ADULT },
+    fleece:  { group:'warm', name:'Фліска', note:'фліс на блискавці', shape:'fleece',
+      garment:[1200,1160,1104,1040,960],
+      bundle:{ A6:[1262,1218,1158,1090,1005], A5:[1274,1230,1169,1100,1015], A4:[1299,1253,1191,1121,1035], A3:[1349,1300,1234,1161,1076] },
+      colors:['black','graphite','navy','khaki'], sizes:ADULT },
+    vest:    { group:'warm', name:'Безрукавка', note:'жилет', shape:'vest',
+      garment:[1349,1295,1218,1141,1041],
+      bundle:{ A6:[1411,1353,1272,1191,1086], A5:[1424,1365,1283,1202,1096], A4:[1448,1388,1305,1222,1115], A3:[1498,1435,1348,1262,1157] },
+      colors:['black','navy','khaki','graphite'], sizes:ADULT },
+
+    medshirt:{ group:'work', name:'Медична сорочка', note:'медичний костюм', shape:'med',
+      garment:[1398.6,1368.63,1318.68,1268.73,1218.78],
+      bundle:{ A6:[1461,1427,1373,1319,1264], A5:[1473,1438,1384,1329,1274], A4:[1498,1462,1405,1349,1293], A3:[1547,1508,1449,1390,1335] },
+      colors:['white','blue','green','teal','bordo','navy'], sizes:ADULT },
+    medpants:{ group:'work', name:'Медичні штани', note:'медичний костюм', shape:'pants',
+      garment:[1328.6,1300.13,1252.68,1205.23,1157.78],
+      bundle:{ A6:[1391,1358,1307,1256,1203], A5:[1403,1370,1318,1266,1213], A4:[1428,1393,1339,1286,1232], A3:[1477,1440,1383,1326,1274] },
+      colors:['white','blue','green','teal','bordo','navy'], sizes:ADULT },
+    apron:   { group:'work', name:'Фартух', note:'з нагрудником', shape:'apron',
+      garment:[622.5,589.3,572.7,551.95,531.2],
+      bundle:{ A6:[685,647,627,602,577], A5:[697,659,638,612,587], A4:[722,682,660,633,606], A3:[771,729,703,673,647] },
+      colors:['black','graphite','beige','khaki','navy'], sizes:null },
+    hivis:   { group:'work', name:'Світловідбиваючий жилет', note:'сигнальний', shape:'hivis', noEmb:true,
+      garment:[129,122.12,118.68,114.38,110.08],
+      bundle:{ A6:[191,180,173,165,155], A5:[203,192,184,175,166], A4:[228,215,205,195,185], A3:[278,262,249,235,226] },
+      colors:['orange','lime'], sizes:['M','L','XL','XXL','3XL'] },
+
+    cap:     { group:'acc', name:'Кепка', note:'бейсболка', shape:'cap',
+      garment:[215,206,190,180,167],
+      bundle:{ A7:[266,254,235,221,205], A6:[328,312,289,272,250] },
+      colors:['black','white','navy','beige','khaki'], sizes:null },
+    bag:     { group:'acc', name:'Еко-сумка шопер', note:'бавовна', shape:'bag',
+      garment:[161.7,153.076,148.764,143.374,137.984],
+      bundle:{ A6:[224,211,203,194,183], A5:[236,223,214,204,193], A4:[261,246,236,224,213], A3:[311,293,279,264,254] },
+      colors:['natural','black','white'], sizes:null }
+  },
+
+  // ДТФ окремо (кожна додаткова зона). Для 500 шт ціни в прайсі немає — як для 100 шт.
+  dtf: { A7:[51,45,40,35,35], A6:[61,54,47,41,41], A5:[75,67,58,51,51], A4:[99,95,87,80,80], A3:[202,189,174,156,156] },
+
+  // Вишивка: ціна за 1000 стібків на 1 виріб; для 500 шт — як для 100 шт
+  embroidery: { per1000:[12.00,10.45,10.00,9.54,9.54], stitches:{ A7:6000, A6:12000, A5:22000, A4:40000 } },
+
+  formats: { A7:'7×10 см', A6:'10×15 см', A5:'15×21 см', A4:'21×30 см', A3:'30×42 см' },
+
+  // Каталог зон: назва, доступні формати, формат за замовчуванням
+  zones: {
+    chestL:  { name:'Зліва на грудях',   sizes:['A7','A6'], def:'A7' },
+    chestR:  { name:'Справа на грудях',  sizes:['A7','A6'], def:'A7' },
+    front:   { name:'Спереду по центру', sizes:['A7','A6','A5','A4','A3'], def:'A4' },
+    back:    { name:'На спині',          sizes:['A7','A6','A5','A4','A3'], def:'A4' },
+    neck:    { name:'Під коміром ззаду', sizes:['A7'], def:'A7' },
+    sleeveL: { name:'Лівий рукав',       sizes:['A7','A6'], def:'A7' },
+    sleeveR: { name:'Правий рукав',      sizes:['A7','A6'], def:'A7' },
+    legL:    { name:'Ліве стегно',       sizes:['A7','A6','A5'], def:'A6' },
+    legR:    { name:'Праве стегно',      sizes:['A7','A6','A5'], def:'A6' },
+    sideA:   { name:'Сторона 1',         sizes:['A7','A6','A5','A4','A3'], def:'A4' },
+    sideB:   { name:'Сторона 2',         sizes:['A7','A6','A5','A4','A3'], def:'A4' },
+    capFront:{ name:'Спереду',           sizes:['A7','A6'], def:'A7' },
+    capSide: { name:'Збоку',             sizes:['A7'], def:'A7' }
+  }
+};
+/* ===================== кінець CONFIG ===================== */
+
+/* ---------- силуети (SVG) і розташування зон ---------- */
+var P_TEE  = 'M62,18 L82,10 Q100,26 118,10 L138,18 L178,42 L163,74 L146,64 L146,206 L54,206 L54,64 L37,74 L22,42 Z';
+var P_LONG = 'M62,18 L82,10 Q100,26 118,10 L138,18 L166,34 L192,166 L170,172 L148,78 L148,206 L52,206 L52,78 L30,172 L8,166 L34,34 Z';
+var P_OVER = 'M58,18 L80,10 Q100,26 120,10 L142,18 L190,54 L172,92 L152,82 L152,206 L48,206 L48,82 L28,92 L10,54 Z';
+var P_VEST = 'M64,16 L84,8 Q100,22 116,8 L136,16 Q146,44 148,74 L148,206 L52,206 L52,74 Q54,44 64,16 Z';
+var P_HIVF = 'M66,14 L84,10 L100,60 L116,10 L134,14 Q144,44 146,74 L146,196 L54,196 L54,74 Q56,44 66,14 Z';
+var P_HIVB = 'M66,14 L84,10 Q100,16 116,10 L134,14 Q144,44 146,74 L146,196 L54,196 L54,74 Q56,44 66,14 Z';
+var NECK_F = ['M82,10 Q100,30 118,10','line'], NECK_B = ['M82,10 Q100,16 118,10','line'];
+var CUFFS  = ['M10.4,154 L32.8,160 M189.6,154 L167.2,160 M52,196 L148,196','line'];
+var POLO_F = [['M96,18 L96,52 L104,52 L104,18','line'],['M82,10 L92,27 L100,17 L108,27 L118,10 Q100,20 82,10 Z','fill'],['M100,30 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 M100,42 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0','line']];
+var HOOD_F = ['M78,16 Q70,-8 100,-9 Q130,-8 122,16 Z','fill'], HOOD_IN = ['M84,12 Q100,42 116,12 Q100,0 84,12 Z','shade'];
+var HOOD_B = ['M72,12 Q100,0 128,12 L124,58 Q100,70 76,58 Z','fill'];
+var STRINGS = ['M94,30 L92,62 M106,30 L108,62','line'];
+var COLLAR = ['M80,12 L80,0 Q100,-5 120,0 L120,12 Q100,6 80,12 Z','fill'];
+var QUILT = ['M53,70 L147,70 M52,100 L148,100 M52,130 L148,130 M52,160 L148,160 M52,190 L148,190','line'];
+var STRIPS = [['M54,140 L146,140 L146,150 L54,150 Z','strip'],['M54,168 L146,168 L146,178 L54,178 Z','strip']];
+
+function A_top(o){ // стандартний набір для верхнього одягу
+  o = o || {};
+  var cy = o.chestY || 44, sl = o.sleeves || 'tee';
+  var S = {
+    tee:  [{x:158,y:46,rot:-57},{x:42,y:46,rot:57}],
+    long: [{x:166,y:100,rot:-13},{x:34,y:100,rot:13}],
+    over: [{x:166,y:58,rot:-56},{x:34,y:58,rot:56}]
+  }[sl];
+  return {
+    chestL:{v:'front',x:o.chestX ? 100+o.chestX : 121,y:cy},
+    chestR:{v:'front',x:o.chestX ? 100-o.chestX : 79,y:cy},
+    front:{v:'front',x:100,y:o.frontY||44,y2:o.frontY2||72},
+    back:{v:'back',x:100,y:o.backY||40},
+    neck:{v:'back',x:100,y:16},
+    sleeveL:{v:'front',x:S[0].x,y:S[0].y,rot:S[0].rot,cy:1},
+    sleeveR:{v:'front',x:S[1].x,y:S[1].y,rot:S[1].rot,cy:1}
+  };
+}
+var TOPZ = ['chestL','chestR','front','back','neck','sleeveL','sleeveR'];
+var FB = function(f,b){ return [{id:'front',label:'Перед',body:f[0],under:f[1]||[],over:f[2]||[]},{id:'back',label:'Спина',body:b[0],under:b[1]||[],over:b[2]||[]}]; };
+
+var SHAPES = {
+  tee:   { cm:1.75, zones:TOPZ, a:A_top(), views:FB([P_TEE,[],[NECK_F]],[P_TEE,[],[NECK_B]]) },
+  kids:  { cm:2.3,  zones:TOPZ, a:A_top(), views:FB([P_TEE,[],[NECK_F]],[P_TEE,[],[NECK_B]]) },
+  med:   { cm:1.75, zones:TOPZ, a:A_top({chestY:46}), views:FB([P_TEE,[],[['M84,10 L100,36 L116,10','line'],['M60,150 L86,150 L86,178 L60,178 Z','line']]],[P_TEE,[],[NECK_B]]) },
+  polo:  { cm:1.75, zones:TOPZ, a:A_top({chestY:48,frontY:58,frontY2:76}), views:FB([P_TEE,[],POLO_F],[P_TEE,[],[['M82,10 Q100,19 118,10','line']]]) },
+  over:  { cm:1.55, zones:TOPZ, a:A_top({chestX:24,chestY:46,frontY:46,frontY2:74,backY:42,sleeves:'over'}), views:FB([P_OVER,[],[NECK_F]],[P_OVER,[],[NECK_B]]) },
+  long:  { cm:1.75, zones:TOPZ, a:A_top({sleeves:'long'}), views:FB([P_LONG,[],[NECK_F]],[P_LONG,[],[NECK_B]]) },
+  pololong:{ cm:1.75, zones:TOPZ, a:A_top({sleeves:'long',chestY:48,frontY:58,frontY2:76}), views:FB([P_LONG,[],POLO_F],[P_LONG,[],[['M82,10 Q100,19 118,10','line']]]) },
+  sweat: { cm:1.75, zones:TOPZ, a:A_top({sleeves:'long'}), views:FB([P_LONG,[],[NECK_F,['M86,10 Q100,25 114,10','line'],CUFFS]],[P_LONG,[],[NECK_B,CUFFS]]) },
+  hoodie:{ cm:1.75, zones:['chestL','chestR','front','back','sleeveL','sleeveR'], a:A_top({sleeves:'long',chestY:40,frontY:64,frontY2:80,backY:74}),
+           views:FB([P_LONG,[HOOD_F],[HOOD_IN,STRINGS,['M66,150 L134,150 L144,188 L56,188 Z','line'],CUFFS]],[P_LONG,[],[HOOD_B,CUFFS]]) },
+  zip:   { cm:1.75, zones:['chestL','chestR','back','sleeveL','sleeveR'], a:A_top({sleeves:'long',chestY:40,backY:74}),
+           views:FB([P_LONG,[HOOD_F],[HOOD_IN,STRINGS,['M100,26 L100,206','line'],['M66,150 L96,150 L96,188 L56,188 Z M104,150 L134,150 L144,188 L104,188 Z','line'],CUFFS]],[P_LONG,[],[HOOD_B,CUFFS]]) },
+  fleece:{ cm:1.75, zones:['chestL','chestR','back','sleeveL','sleeveR'], a:A_top({sleeves:'long',chestY:40,backY:36}),
+           views:FB([P_LONG,[],[COLLAR,['M100,-2 L100,206','line'],CUFFS]],[P_LONG,[],[COLLAR,CUFFS]]) },
+  vest:  { cm:1.75, zones:['chestL','chestR','back'], a:{chestL:{v:'front',x:122,y:40},chestR:{v:'front',x:78,y:40},back:{v:'back',x:100,y:36}},
+           views:FB([P_VEST,[],[['M100,18 L100,206','line'],QUILT]],[P_VEST,[],[QUILT,['M84,8 Q100,14 116,8','line']]]) },
+  hivis: { cm:1.75, zones:['chestL','chestR','back'], a:{chestL:{v:'front',x:124,y:64},chestR:{v:'front',x:76,y:64},back:{v:'back',x:100,y:40}},
+           views:FB([P_HIVF,[],STRIPS],[P_HIVB,[],STRIPS]) },
+  apron: { cm:1.7, zones:['chestL','chestR','front'], a:{chestL:{v:'front',x:113,y:36},chestR:{v:'front',x:87,y:36},front:{v:'front',x:100,y:88,y2:96}},
+           views:[{id:'front',label:'Перед',body:'M72,30 L128,30 L128,56 Q156,62 160,84 L160,206 L40,206 L40,84 Q44,62 72,56 Z',under:[['M72,30 Q100,-6 128,30','strap']],over:[['M40,96 L16,112 M160,96 L184,112','strap'],['M70,150 L130,150 L130,182 L70,182 Z','line']]}] },
+  pants: { cm:1.85, zones:['legL','legR'], a:{legL:{v:'front',x:124,y:84,cy:1},legR:{v:'front',x:76,y:84,cy:1}},
+           views:[{id:'front',label:'Перед',body:'M54,8 L146,8 L158,206 L112,206 L100,64 L88,206 L42,206 Z',under:[],over:[['M54,18 L146,18','line'],['M100,18 L100,58','line']]}] },
+  bag:   { cm:3.1, zones:['sideA','sideB'], a:{sideA:{v:'a',x:100,y:132,cy:1},sideB:{v:'b',x:100,y:132,cy:1}},
+           views:['a','b'].map(function(id,i){ return {id:id,label:'Сторона '+(i+1),body:'M40,58 L160,58 L160,206 L40,206 Z',under:[['M68,60 L68,32 Q68,10 100,10 Q132,10 132,32 L132,60','strap']],over:[]}; }) },
+  cap:   { cm:5.2, zones:['capFront','capSide'], a:{capFront:{v:'front',x:100,y:108,cy:1,land:1},capSide:{v:'side',x:112,y:110,cy:1,land:1}},
+           views:[{id:'front',label:'Спереду',body:'M36,150 Q36,62 100,58 Q164,62 164,150 Z',under:[],over:[['M28,148 Q100,190 172,148 Q100,166 28,148 Z','fill'],['M100,60 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0','fill']]},
+                  {id:'side',label:'Збоку',body:'M48,150 Q52,64 112,60 Q166,66 168,150 Z',under:[],over:[['M52,142 Q20,146 6,162 Q34,162 60,150 Z','fill']]}] }
+};
+
+/* ======================= логіка ======================= */
+var ORDER = ['A7','A6','A5','A4','A3'];
+var DIM = { A7:[7.4,10.5], A6:[10.5,14.8], A5:[14.8,21], A4:[21,29.7], A3:[29.7,42] };
+var root = document.getElementById('pc-app');
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+
+var state = { group:'tees', product:'basic', color:0, qty:50, sizes:{}, zones:{}, art:{} };
+Object.keys(CONFIG.zones).forEach(function(id){ state.zones[id] = { on:false, method:'dtf', size:CONFIG.zones[id].def }; });
+
+function prod(){ return CONFIG.products[state.product]; }
+function shape(){ return SHAPES[prod().shape]; }
+function fmt(n){
+  var r = Math.round(n*100)/100, s = (r%1===0) ? r.toFixed(0) : r.toFixed(2), p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return p.join(',') + ' ' + CONFIG.currency;
+}
+function tierIdx(q){ var i = 0; CONFIG.tiers.forEach(function(t,k){ if (q >= t) i = k; }); return i; }
+function allowedSizes(id, method){
+  return CONFIG.zones[id].sizes.filter(function(s){ return method === 'dtf' ? !!CONFIG.dtf[s] : !!CONFIG.embroidery.stitches[s]; });
+}
+function activeZones(){
+  return shape().zones.filter(function(id){ return state.zones[id].on; })
+    .map(function(id){ var s = state.zones[id]; return { id:id, name:CONFIG.zones[id].name, method:s.method, size:s.size }; });
+}
+function resetZonesForProduct(){
+  var zs = shape().zones, noEmb = prod().noEmb;
+  if (!zs.some(function(id){ return state.zones[id].on; })){
+    var first = ['front','sideA','capFront','back','chestL','legL'].filter(function(z){ return zs.indexOf(z) >= 0; })[0];
+    state.zones[first].on = true;
+  }
+  zs.forEach(function(id){ if (noEmb) state.zones[id].method = 'dtf'; });
+}
+
+/* ---------- розрахунок ---------- */
+function calc(qty){
+  var P = prod(), ti = tierIdx(qty), lines = [], unit = 0, act = activeZones();
+  var dtfZ = act.filter(function(a){ return a.method === 'dtf'; }).sort(function(a,b){ return ORDER.indexOf(b.size) - ORDER.indexOf(a.size); });
+  var embZ = act.filter(function(a){ return a.method === 'emb'; });
+  if (dtfZ.length){
+    var f = dtfZ.shift();
+    var price = P.bundle[f.size] ? P.bundle[f.size][ti] : P.garment[ti] + CONFIG.dtf[f.size][ti];
+    unit += price; lines.push([P.name + ' + ДТФ ' + f.size + ' (' + f.name.toLowerCase() + ')', price]);
+  } else {
+    unit += P.garment[ti]; lines.push([P.name + (act.length ? '' : ' без нанесення'), P.garment[ti]]);
+  }
+  dtfZ.forEach(function(a){ var p = CONFIG.dtf[a.size][ti]; unit += p; lines.push(['ДТФ ' + a.size + ' (' + a.name.toLowerCase() + ')', p]); });
+  embZ.forEach(function(a){
+    var st = CONFIG.embroidery.stitches[a.size], p = st/1000*CONFIG.embroidery.per1000[ti];
+    unit += p; lines.push(['Вишивка ' + a.size + ' (' + a.name.toLowerCase() + '), ~' + (st/1000) + ' тис. стібків', p]);
+  });
+  return { unit: Math.round(unit*100)/100, lines: lines, ti: ti, active: act };
+}
+
+/* ---------- якість макету ---------- */
+function artQuality(id){
+  var a = state.art[id]; if (!a) return null;
+  if (a.vector) return { cls:'good', t:'вектор ✓' };
+  if (!a.w) return { cls:'mid', t:'перевірить менеджер' };
+  var d = DIM[state.zones[id].size], land = (shape().a[id]||{}).land;
+  var wcm = land ? d[1] : d[0], hcm = land ? d[0] : d[1];
+  var dpi = Math.round(2.54 / Math.min(wcm / a.w, hcm / a.h));
+  if (dpi >= 250) return { cls:'good', t: dpi + ' dpi ✓', dpi:dpi };
+  if (dpi >= 150) return { cls:'mid',  t: dpi + ' dpi — прийнятно', dpi:dpi };
+  return { cls:'low', t: dpi + ' dpi — замало, буде нечітко', dpi:dpi };
+}
+
+/* ---------- SVG-візуалізація ---------- */
+function lum(hex){ var n = parseInt(hex.slice(1),16); return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255; }
+function svgPart(item, color, edge){
+  var d = item[0], k = item[1];
+  if (k === 'line')  return '<path d="'+d+'" fill="none" stroke="'+edge+'" stroke-width="1.1" stroke-linecap="round"/>';
+  if (k === 'fill')  return '<path d="'+d+'" fill="'+color+'" stroke="'+edge+'" stroke-width="1.1" stroke-linejoin="round"/>';
+  if (k === 'shade') return '<path d="'+d+'" fill="rgba(0,0,0,.22)"/>';
+  if (k === 'strip') return '<path d="'+d+'" fill="#d7dbe1" stroke="rgba(0,0,0,.2)" stroke-width=".8"/>';
+  if (k === 'strap') return '<path d="'+d+'" fill="none" stroke="'+edge+'" stroke-width="9" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="round"/>';
+  return '';
+}
+function viewSVG(view, opts){
+  opts = opts || {};
+  var S = shape(), color = C[prod().colors[state.color]][1], dark = lum(color) < 0.5;
+  var edge = dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.28)';
+  var s = '<svg viewBox="0 -12 200 226" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"' + (opts.w ? ' width="'+opts.w+'" height="'+Math.round(opts.w*226/200)+'"' : '') + '>';
+  view.under.forEach(function(it){ s += svgPart(it, color, edge); });
+  s += '<path d="'+view.body+'" fill="'+color+'" stroke="'+edge+'" stroke-width="1.2" stroke-linejoin="round"/>';
+  view.over.forEach(function(it){ s += svgPart(it, color, edge); });
+  var chestOn = state.zones.chestL.on || state.zones.chestR.on;
+  S.zones.forEach(function(id){
+    var st = state.zones[id], a = S.a[id];
+    if (!st.on || !a || a.v !== view.id) return;
+    var d = DIM[st.size], w = (a.land ? d[1] : d[0]) * S.cm, h = (a.land ? d[0] : d[1]) * S.cm;
+    var y = (id === 'front' && chestOn && a.y2) ? a.y2 : a.y;
+    var top = a.cy ? y - h/2 : y, cx = a.x, cyy = top + h/2;
+    var col = st.method === 'emb' ? '#2f6fed' : (Math.abs(lum(color) - lum('#ff5a36')) < 0.12 && /^#f/i.test(color) ? '#1d2433' : '#ff5a36'), art = state.art[id];
+    s += '<g transform="rotate(' + (a.rot||0) + ' ' + cx + ' ' + cyy + ')">';
+    if (art && art.preview){
+      s += '<image x="'+(cx-w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet" href="'+art.preview+'" xlink:href="'+art.preview+'"/>';
+      if (!opts.clean) s += '<rect x="'+(cx-w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+col+'" stroke-width=".8" stroke-dasharray="2 2" opacity=".8"/>';
+    } else {
+      s += '<rect x="'+(cx-w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="2" fill="'+col+'" fill-opacity=".35" stroke="'+col+'" stroke-width="1.1" stroke-dasharray="'+(st.method==='emb'?'2 2':'0')+'"/>';
+      var label = art ? art.ext : st.size;
+      if (h > 12 && w > 12) s += '<text x="'+cx+'" y="'+(cyy+3)+'" text-anchor="middle" font-size="'+(Math.min(9, w/3.2))+'" font-weight="700" fill="'+(dark?'#fff':'#1d2433')+'" font-family="sans-serif">'+esc(label)+'</text>';
+    }
+    s += '</g>';
+  });
+  return s + '</svg>';
+}
+function iconSVG(shapeKey){
+  var v = SHAPES[shapeKey].views[0], s = '<svg viewBox="0 -12 200 226">';
+  v.under.forEach(function(it){ s += svgPart(it, '#dfe2e9', '#9aa1b1'); });
+  s += '<path d="'+v.body+'" fill="#dfe2e9" stroke="#9aa1b1" stroke-width="5" stroke-linejoin="round"/>';
+  return s + '</svg>';
+}
+function renderMock(){
+  var views = shape().views;
+  $('pc-mock').innerHTML = views.map(function(v){ return '<figure>'+viewSVG(v)+'<figcaption>'+v.label+'</figcaption></figure>'; }).join('') + '<span class="zoom">⤢ збільшити</span>';
+  if ($('pc-modal').classList.contains('on')) renderModal();
+}
+function renderModal(){
+  $('pc-mviews').innerHTML = shape().views.map(function(v){ return '<figure>'+viewSVG(v)+'<figcaption>'+v.label+'</figcaption></figure>'; }).join('');
+}
+
+/* ---------- рендер керування ---------- */
+function renderGroups(){
+  $('pc-groups').innerHTML = CONFIG.groups.map(function(g){
+    return '<button type="button" class="chip'+(state.group===g[0]?' on':'')+'" data-g="'+g[0]+'">'+g[1]+'</button>';
+  }).join('');
+}
+function renderProducts(){
+  var h = '';
+  Object.keys(CONFIG.products).forEach(function(k){
+    var p = CONFIG.products[k]; if (p.group !== state.group) return;
+    h += '<button type="button" class="opt'+(state.product===k?' on':'')+'" data-p="'+k+'">'+iconSVG(p.shape)+'<span><b>'+p.name+'</b><small>'+p.note+' · від '+fmt(p.garment[p.garment.length-1])+'</small></span></button>';
+  });
+  $('pc-products').innerHTML = h;
+}
+function renderColors(){
+  var P = prod(); if (state.color >= P.colors.length) state.color = 0;
+  $('pc-colors').innerHTML = P.colors.map(function(k,i){
+    return '<button type="button" class="sw'+(state.color===i?' on':'')+'" data-c="'+i+'" title="'+C[k][0]+'"><i style="background:'+C[k][1]+'"></i><span>'+C[k][0]+'</span></button>';
+  }).join('');
+  $('pc-colorname').textContent = C[P.colors[state.color]][0];
+}
+function renderZones(){
+  var noEmb = prod().noEmb, h = '';
+  shape().zones.forEach(function(id){
+    var z = CONFIG.zones[id], s = state.zones[id], al = allowedSizes(id, s.method);
+    if (al.indexOf(s.size) < 0) s.size = al[al.length-1];
+    var art = state.art[id], q = artQuality(id);
+    h += '<div class="zone'+(s.on?' on':'')+'">' +
+      '<label class="zone-h"><input type="checkbox" data-zt="'+id+'"'+(s.on?' checked':'')+'><span class="zn">'+z.name+'</span><span class="zp">'+(s.on ? (s.method==='dtf'?'ДТФ':'Вишивка')+' '+s.size+(art?' · 🖼':'') : '')+'</span></label>' +
+      '<div class="zone-b"><div class="seg">' +
+        '<button type="button" data-zm="'+id+'" data-m="dtf" class="'+(s.method==='dtf'?'on':'')+'">ДТФ</button>' +
+        '<button type="button" data-zm="'+id+'" data-m="emb" class="'+(s.method==='emb'?'on':'')+'"'+(noEmb?' disabled title="Для цього виробу вишивка недоступна"':'')+'>Вишивка</button>' +
+      '</div><div class="chips">';
+    z.sizes.forEach(function(sz){
+      var ok = al.indexOf(sz) >= 0;
+      h += '<button type="button" class="chip'+(s.size===sz?' on':'')+'" data-zs="'+id+'" data-s="'+sz+'"'+(ok?'':' disabled title="Недоступно для вишивки"')+'>'+sz+'<small>'+CONFIG.formats[sz]+'</small></button>';
+    });
+    h += '</div><div class="upl">';
+    if (art){
+      h += '<div class="art">'+(art.preview?'<img src="'+art.preview+'" alt="">':'<b>'+esc(art.ext)+'</b>')+'<span class="nm" title="'+esc(art.name)+'">'+esc(art.name)+'</span>'+(q?'<span class="q '+q.cls+'">'+q.t+'</span>':'')+'<button type="button" class="rm" data-rm="'+id+'" title="Видалити">×</button></div>';
+      h += '<label class="upbtn">Замінити<input type="file" data-up="'+id+'" accept="image/png,image/jpeg,image/webp,image/svg+xml,.pdf,.ai,.eps,.cdr,.psd,.tif,.tiff"></label>';
+    } else {
+      h += '<label class="upbtn">⬆ Завантажити макет<input type="file" data-up="'+id+'" accept="image/png,image/jpeg,image/webp,image/svg+xml,.pdf,.ai,.eps,.cdr,.psd,.tif,.tiff"></label>';
+      var other = Object.keys(state.art).filter(function(k){ return k !== id && state.art[k]; })[0];
+      if (other) h += '<button type="button" class="chip" data-same="'+id+'" data-from="'+other+'">Той самий, що «'+CONFIG.zones[other].name.toLowerCase()+'»</button>';
+    }
+    h += '</div></div></div>';
+  });
+  $('pc-zones').innerHTML = h;
+}
+function renderQtyChips(){
+  $('pc-qchips').innerHTML = CONFIG.tiers.map(function(t){ return '<button type="button" class="chip'+(state.qty===t?' on':'')+'" data-q="'+t+'">'+t+' шт</button>'; }).join('');
+}
+function renderSizes(){
+  var sz = prod().sizes;
+  $('pc-sizedet').style.display = sz ? '' : 'none';
+  if (!sz) return;
+  $('pc-sizes').innerHTML = sz.map(function(s){
+    return '<label>'+s+'<input type="number" min="0" data-sz="'+s+'" value="'+(state.sizes[s]||'')+'" inputmode="numeric"></label>';
+  }).join('');
+}
+function sizesTotal(){
+  var sz = prod().sizes || [], t = 0; sz.forEach(function(k){ t += (+state.sizes[k]||0); }); return t;
+}
+
+/* ---------- підсумок ---------- */
+function renderSummary(){
+  var q = Math.max(1, state.qty|0), r = calc(q);
+  var designFee = $('pc-design').checked ? CONFIG.designFee : 0, total = r.unit*q + designFee;
+  var h = r.lines.map(function(l){ return '<div class="ln"><span>'+l[0]+'</span><span>'+fmt(l[1])+'</span></div>'; }).join('');
+  if (designFee) h += '<div class="ln"><span>Розробка макету (разово)</span><span>'+fmt(designFee)+'</span></div>';
+  $('pc-lines').innerHTML = h;
+  $('pc-unit').textContent = fmt(r.unit);
+  $('pc-qtyl').textContent = q + ' шт';
+  $('pc-total').textContent = fmt(total);
+
+  var up = '';
+  if (q >= CONFIG.minQty && r.ti < CONFIG.tiers.length-1){
+    var nt = CONFIG.tiers[r.ti+1], nr = calc(nt);
+    if (nr.unit < r.unit) up = '<div class="up">Додайте ще <b>'+(nt-q)+' шт</b> — ціна знизиться до <b>'+fmt(nr.unit)+'</b> за шт (−'+Math.round((1-nr.unit/r.unit)*100)+'%).</div>';
+  }
+  $('pc-up').innerHTML = up;
+
+  var t = '<tr><th>Партія</th><th>За шт</th><th>Разом</th></tr>';
+  CONFIG.tiers.forEach(function(tq,i){
+    var u = calc(tq).unit;
+    t += '<tr'+(i===r.ti && q>=CONFIG.minQty?' class="cur"':'')+'><td>від '+tq+' шт</td><td>'+fmt(u)+'</td><td>'+fmt(u*tq)+'</td></tr>';
+  });
+  $('pc-tiers').innerHTML = t;
+
+  var w = '';
+  if (q < CONFIG.minQty) w = '<div class="warn">Мінімальна партія — '+CONFIG.minQty+' шт. Показано ціну як за '+CONFIG.minQty+' шт, точну вартість уточнить менеджер.</div>';
+  var st = sizesTotal(); if (st > 0 && st !== q) w += '<div class="warn">Сума по розмірах ('+st+') не збігається з кількістю.</div>';
+  $('pc-qwarn').innerHTML = w;
+  $('pc-dfee').textContent = '(+'+fmt(CONFIG.designFee)+')';
+  return { r:r, q:q, total:total, designFee:designFee };
+}
+function renderAll(){ renderGroups(); renderProducts(); renderColors(); renderZones(); renderQtyChips(); renderSizes(); renderMock(); renderSummary(); }
+function refresh(){ renderZones(); renderMock(); renderSummary(); }
+
+/* ---------- завантаження макету ---------- */
+function handleFile(id, file){
+  if (!file) return;
+  if (file.size > CONFIG.maxFileMB*1024*1024){ msg('Файл більший за '+CONFIG.maxFileMB+' МБ — вставте посилання на нього в поле заявки.', false); return; }
+  var ext = (file.name.split('.').pop()||'').toUpperCase();
+  var isImg = /^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type);
+  var rd = new FileReader();
+  rd.onload = function(){
+    var art = { name:file.name, ext:ext, mime:file.type||'application/octet-stream', data:rd.result, size:file.size, vector: /SVG|PDF|AI|EPS|CDR/.test(ext) };
+    if (!isImg){ state.art[id] = art; refresh(); return; }
+    var img = new Image();
+    img.onload = function(){
+      art.preview = rd.result;
+      if (!art.vector){ art.w = img.naturalWidth; art.h = img.naturalHeight; }
+      state.art[id] = art; state.zones[id].on = true; refresh();
+    };
+    img.onerror = function(){ state.art[id] = art; refresh(); };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* ---------- PNG-візуалізація для заявки ---------- */
+function mockupPNG(){
+  var views = shape().views, W = 480, H = Math.round(W*226/200);
+  return Promise.all(views.map(function(v){
+    return new Promise(function(res){
+      var img = new Image();
+      img.onload = function(){ res(img); };
+      img.onerror = function(){ res(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(viewSVG(v, {w:W, clean:true}));
+    });
+  })).then(function(imgs){
+    try {
+      var cv = document.createElement('canvas'); cv.width = W*views.length; cv.height = H + 30;
+      var g = cv.getContext('2d'); g.fillStyle = '#f6f7fa'; g.fillRect(0,0,cv.width,cv.height);
+      imgs.forEach(function(im,i){ if (im) g.drawImage(im, i*W, 0, W, H); g.fillStyle='#6b7385'; g.font='16px sans-serif'; g.textAlign='center'; g.fillText(views[i].label, i*W+W/2, H+20); });
+      return cv.toDataURL('image/jpeg', 0.88);
+    } catch(e){ return null; }
+  });
+}
+
+/* ---------- текст заявки ---------- */
+function orderData(){
+  var s = renderSummary(), P = prod();
+  var zones = s.r.active.map(function(a){
+    var art = state.art[a.id], q = artQuality(a.id);
+    return a.name+': '+(a.method==='dtf'?'ДТФ':'Вишивка')+' '+a.size+' ('+CONFIG.formats[a.size]+')' + (art ? ' — макет «'+art.name+'»'+(q&&q.dpi?' ('+q.dpi+' dpi)':'') : '');
+  });
+  var sz = (P.sizes||[]).filter(function(k){ return +state.sizes[k] > 0; }).map(function(k){ return k+'—'+state.sizes[k]; }).join(', ');
+  return {
+    date: new Date().toLocaleString('uk-UA'),
+    name: $('pc-name').value.trim(), phone: $('pc-phone').value.trim(), contact: $('pc-contact').value.trim(),
+    product: P.name + ' (' + P.note + ')', color: C[P.colors[state.color]][0],
+    zones: zones.join('; ') || 'без нанесення', qty: s.q, sizes: sz,
+    unit: s.r.unit, designFee: s.designFee, total: Math.round(s.total*100)/100,
+    link: $('pc-link').value.trim(), comment: $('pc-comment').value.trim()
+  };
+}
+function orderText(d){
+  var t = 'Заявка на друк\nВиріб: '+d.product+'\nКолір: '+d.color+'\nНанесення: '+d.zones+'\n' +
+    'Кількість: '+d.qty+' шт'+(d.sizes?' ('+d.sizes+')':'')+'\nЦіна за шт: '+fmt(d.unit)+'\n' +
+    (d.designFee?'Розробка макету: '+fmt(d.designFee)+'\n':'') + 'Разом: '+fmt(d.total)+'\n';
+  if (d.name || d.phone) t += '\nКлієнт: '+d.name+', '+d.phone+(d.contact?', '+d.contact:'')+'\n';
+  if (d.link) t += 'Макет: '+d.link+'\n';
+  if (d.comment) t += 'Коментар: '+d.comment+'\n';
+  return t.replace(/ /g,' ');
+}
+function copyText(t){
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); return ok;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function(){ return true; }, fallback);
+  return Promise.resolve(fallback());
+}
+function msg(t, ok){ var m = $('pc-msg'); m.textContent = t; m.style.color = ok ? 'var(--ok)' : 'var(--bad)'; }
+
+/* ---------- події ---------- */
+root.addEventListener('click', function(e){
+  if (e.target.closest('#pc-mock')){ $('pc-modal').classList.add('on'); renderModal(); return; }
+  if (e.target.id === 'pc-modal' || e.target.closest('[data-close]')){ $('pc-modal').classList.remove('on'); return; }
+  var b = e.target.closest('button, input[type=checkbox]');
+  if (!b || !root.contains(b)) return;
+  var d = b.dataset;
+  if (d.g){ state.group = d.g; renderGroups(); renderProducts(); }
+  else if (d.p){ state.product = d.p; state.color = 0; resetZonesForProduct(); renderAll(); }
+  else if (d.c){ state.color = +d.c; renderColors(); renderMock(); }
+  else if (d.zt){ state.zones[d.zt].on = b.checked; refresh(); }
+  else if (d.zm){ var z = state.zones[d.zm]; z.method = d.m; var al = allowedSizes(d.zm, d.m); if (al.indexOf(z.size) < 0) z.size = al[al.length-1]; refresh(); }
+  else if (d.zs){ state.zones[d.zs].size = d.s; refresh(); }
+  else if (d.rm){ delete state.art[d.rm]; refresh(); }
+  else if (d.same){ state.art[d.same] = state.art[d.from]; refresh(); }
+  else if (d.q){ setQty(+d.q); }
+  else if (d.d){ setQty(Math.max(1, (state.qty|0) + (+d.d))); }
+});
+root.addEventListener('change', function(e){
+  var id = e.target.dataset && e.target.dataset.up;
+  if (id) handleFile(id, e.target.files[0]);
+});
+function setQty(q){ state.qty = q; $('pc-qty').value = q; renderQtyChips(); renderSummary(); }
+$('pc-qty').addEventListener('input', function(){ state.qty = Math.max(0, parseInt(this.value,10)||0); renderQtyChips(); renderSummary(); });
+$('pc-sizes').addEventListener('input', function(e){
+  var k = e.target.dataset.sz; if (!k) return;
+  state.sizes[k] = Math.max(0, parseInt(e.target.value,10)||0);
+  var t = sizesTotal(); if (t > 0) setQty(t); else renderSummary();
+});
+$('pc-design').addEventListener('change', renderSummary);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('pc-modal').classList.remove('on'); });
+
+$('pc-copy').addEventListener('click', function(){
+  copyText(orderText(orderData())).then(function(ok){ msg(ok ? 'Розрахунок скопійовано' : 'Не вдалося скопіювати', ok); });
+});
+$('pc-send').addEventListener('click', function(){
+  var n = $('pc-name'), p = $('pc-phone'), okN = !!n.value.trim(), okP = p.value.replace(/\D/g,'').length >= 9;
+  n.classList.toggle('bad', !okN); p.classList.toggle('bad', !okP);
+  if (!okN || !okP){ msg('Вкажіть імʼя та телефон', false); return; }
+  var d = orderData(), text = orderText(d), act = activeZones();
+  var files = []; act.forEach(function(a){ var art = state.art[a.id]; if (art) files.push({ zone:a.name, name:art.name, mime:art.mime, data:art.data }); });
+
+  if (CONFIG.webhookUrl){
+    var btn = this; btn.disabled = true; btn.textContent = 'Надсилаємо…';
+    mockupPNG().then(function(png){
+      d.files = files; d.mockup = png;
+      return fetch(CONFIG.webhookUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(d) });
+    }).then(function(){ msg('Дякуємо! Заявку і макети отримано — менеджер звʼяжеться з вами найближчим часом.', true); })
+      .catch(function(){ msg('Не вдалося надіслати. Скопіюйте розрахунок і напишіть нам.', false); })
+      .then(function(){ btn.disabled = false; btn.textContent = 'Надіслати заявку'; });
+    return;
+  }
+  var note = files.length ? ' Не забудьте прикріпити файли макетів.' : '';
+  if (CONFIG.telegram){
+    copyText(text); window.open('https://t.me/'+CONFIG.telegram, '_blank');
+    msg('Розрахунок скопійовано — вставте його в чат Telegram.'+note, true);
+  } else if (CONFIG.email){
+    window.open('mailto:'+CONFIG.email+'?subject='+encodeURIComponent('Заявка на друк — '+d.name)+'&body='+encodeURIComponent(text), '_blank');
+    msg('Відкрито поштовий клієнт із заявкою.'+note, true);
+  } else {
+    copyText(text); msg('Розрахунок скопійовано. (Адміністратору: вкажіть webhookUrl, email або telegram у CONFIG.)', true);
+  }
+});
+
+/* ---------- старт ---------- */
+resetZonesForProduct();
+$('pc-qty').value = state.qty;
+renderAll();
+})();
+</script>
+</div>
