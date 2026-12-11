@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Кабінет менеджера</title>
+<style>
+:root{--ink:#1d2433;--muted:#6b7385;--line:#e4e7ee;--bg:#f6f7fa;--card:#fff;--accent:#ff5a36;--accent-soft:#fff0ec;--ok:#1f9d55;--bad:#c2372e}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.4}
+button{font:inherit;cursor:pointer}
+a{color:#2f6fed}
+.hide{display:none!important}
+/* логін */
+#login{min-height:100vh;display:grid;place-items:center;padding:16px}
+#login .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;width:100%;max-width:360px}
+#login h1{font-size:20px;margin:0 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+/* шапка */
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1}
+header small{color:var(--muted);font-weight:400}
+main{padding:16px 18px;max-width:1300px;margin:0 auto}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 16px;font-weight:600;color:var(--muted)}
+.tab.on{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tab b{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:6px}
+.tab b:empty{display:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input{max-width:320px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{font-style:normal;color:var(--muted);margin-left:3px}
+.chip.on i{color:#c9cede}
+/* список */
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:150px 90px 1.1fr 2fr 70px 110px 150px;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.row:hover{background:#fafbfc}
+.row.head{background:var(--bg);font-size:12px;color:var(--muted);cursor:default;font-weight:600}
+.row .sum{text-align:right;font-weight:700;white-space:nowrap}
+.row .sm{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .id{font-weight:700}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+@media (max-width:900px){
+  .row{grid-template-columns:1fr auto;gap:4px}
+  .row.head{display:none}
+  .row > :nth-child(2),.row > :nth-child(4),.row > :nth-child(5){display:none}
+}
+/* деталі */
+.drawer{position:fixed;inset:0;background:rgba(20,24,33,.45);display:flex;justify-content:flex-end;z-index:10}
+.panel{background:var(--bg);width:min(860px,100%);height:100%;overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.panel-h{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:2}
+.panel-h h2{margin:0;font-size:18px;flex:1}
+.x{border:0;background:none;font-size:26px;color:var(--muted);line-height:1}
+.pbody{padding:16px 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px}
+.kv .k{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.item{display:grid;grid-template-columns:240px 1fr;gap:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.item:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.item img{width:100%;border-radius:10px;background:var(--bg)}
+.item h4{margin:0 0 4px;font-size:15px}
+@media (max-width:640px){.item{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+table.z{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.z td,table.z th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+table.z th{color:var(--muted);font-weight:500}
+.pay{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pay .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar-p{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0 10px}
+.bar-p i{display:block;height:100%;border-radius:99px}
+.paid-s{font-size:12px;font-weight:600}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-top:6px}
+/* модалка */
+.modal{position:fixed;inset:0;background:rgba(20,24,33,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal .box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:520px;max-height:100%;overflow:auto}
+.modal h3{margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
+.spin{color:var(--muted);padding:30px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <h1>Кабінет менеджера</h1>
+    <div style="color:var(--muted);font-size:13px">Прорахунки й замовлення з конструктора</div>
+    <label class="f">Пароль</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button class="btn pri" id="enter" style="width:100%;margin-top:12px">Увійти</button>
+    <div class="err" id="lerr"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <h1>Кабінет менеджера <small id="company"></small></h1>
+    <button class="btn sec" id="cleanBtn">🧹 Диск</button>
+    <button class="btn sec" id="reload">⟳ Оновити</button>
+    <button class="btn sec" id="logout">Вийти</button>
+  </header>
+  <main>
+    <div class="tabs">
+      <button class="tab on" data-tab="orders">Замовлення <b id="cnt-orders"></b></button>
+      <button class="tab" data-tab="calcs">Прорахунки (КП) <b id="cnt-calcs"></b></button>
+    </div>
+    <div class="bar">
+      <input id="q" placeholder="Пошук: номер, клієнт, телефон, виріб, ТТН…">
+      <div class="chips" id="statuses"></div>
+    </div>
+    <div class="list" id="list"><div class="spin">Завантаження…</div></div>
+  </main>
+</div>
+
+<div id="drawer" class="drawer hide"><div class="panel" id="panel"></div></div>
+<div id="modal" class="modal hide"><div class="box" id="mbox"></div></div>
+
+<script>
+// Адреса Google-скрипта (сховище даних). Потрібна, коли кабінет відкривають з GitHub.
+var API_URL = 'https://script.google.com/macros/s/AKfycbxcIza5pMnZ-r-VWeVCblqEwdah1y4RIx2THCaBlV-DTilJZOg8Y8RGviKu2vxD_N4Gqw/exec';
+var S = { pw:'', tab:'orders', status:'', data:{orders:[],calcs:[]}, meta:{}, cur:null };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+function money(n){ n = Math.round((+n||0)*100)/100; var p = (n%1===0 ? n.toFixed(0) : n.toFixed(2)).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' '); return p.join(',')+' грн'; }
+function run(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (!(window.google && google.script && google.script.run)){   // відкрито з GitHub — звертаємось до скрипта напряму
+    return fetch(API_URL, { method:'POST', body: JSON.stringify({ api: fn, args: args }) })
+      .then(function(r){ return r.json(); }, function(){ throw new Error('Немає звʼязку з Google-скриптом'); })
+      .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || 'Помилка сервера'); return j.result; });
+  }
+  return new Promise(function(res, rej){
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function(e){ rej(e); });
+    r[fn].apply(r, args);
+  });
+}
+function toast(t){ var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2600); }
+var COLORS = {
+  'Нове':['#fff0ec','#c2410c'], 'Новий':['#fff0ec','#c2410c'], 'В роботі':['#eaf1ff','#2f6fed'], 'Звʼязались':['#eaf1ff','#2f6fed'],
+  'Очікує оплату':['#fff7e0','#9a6b00'], 'Думає':['#fff7e0','#9a6b00'], 'На виробництві':['#f1e9ff','#7c3aed'],
+  'Відправлено':['#e3f5ea','#1f9d55'], 'Виконано':['#e3f5ea','#166c3b'], 'Перетворено в замовлення':['#e3f5ea','#1f9d55'],
+  'Скасовано':['#f1f1f3','#6b7385'], 'Відмова':['#f1f1f3','#6b7385']
+};
+function payInfo(paid, total){
+  paid = +paid || 0; total = +total || 0;
+  if (total > 0 && paid >= total) return { t:'Оплачено', c:'#1f9d55', bg:'#e3f5ea', pct:100 };
+  if (paid > 0) return { t:'Частково', c:'#9a6b00', bg:'#fff7e0', pct: total ? Math.round(paid/total*100) : 0 };
+  return { t:'Не оплачено', c:'#c2372e', bg:'#fde7e7', pct:0 };
+}
+function pill(st){ var c = COLORS[st] || ['#f1f1f3','#6b7385']; return '<span class="pill" style="background:'+c[0]+';color:'+c[1]+'">'+esc(st||'—')+'</span>'; }
+
+/* ---------- вхід ---------- */
+function login(pw){
+  $('enter').disabled = true; $('lerr').textContent = '';
+  return run('apiLogin', pw).then(function(m){
+    S.pw = pw; S.meta = m; try { sessionStorage.setItem('pc_pw', pw); } catch(e){}
+    $('company').textContent = '· ' + (m.company || '');
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    return load();
+  }).catch(function(e){ $('lerr').textContent = (e && e.message) || 'Помилка входу'; try { sessionStorage.removeItem('pc_pw'); } catch(_){} })
+    .then(function(){ $('enter').disabled = false; });
+}
+$('enter').onclick = function(){ login($('pw').value); };
+$('pw').onkeydown = function(e){ if (e.key === 'Enter') login(this.value); };
+$('logout').onclick = function(){ try { sessionStorage.removeItem('pc_pw'); } catch(e){} location.reload(); };
+$('reload').onclick = function(){ load(); };
+
+/* ---------- список ---------- */
+function load(){
+  $('list').innerHTML = '<div class="spin">Завантаження…</div>';
+  return run('apiList', S.pw).then(function(d){ S.data = d; render(); })
+    .catch(function(e){ $('list').innerHTML = '<div class="empty">Помилка: '+esc(e.message||e)+'</div>'; });
+}
+function statusesFor(tab){ return tab === 'orders' ? S.meta.orderStatuses : S.meta.calcStatuses; }
+function render(){
+  $('cnt-orders').textContent = S.data.orders.filter(function(r){ return r.status === 'Нове'; }).length || '';
+  $('cnt-calcs').textContent = S.data.calcs.filter(function(r){ return r.status === 'Новий'; }).length || '';
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab === S.tab); });
+  var rows = S.data[S.tab], q = $('q').value.trim().toLowerCase();
+  var counts = {}; rows.forEach(function(r){ counts[r.status] = (counts[r.status]||0) + 1; });
+  $('statuses').innerHTML = '<button class="chip'+(S.status===''?' on':'')+'" data-st="">Усі <i>'+rows.length+'</i></button>' +
+    statusesFor(S.tab).map(function(s){ return '<button class="chip'+(S.status===s?' on':'')+'" data-st="'+esc(s)+'">'+esc(s)+' <i>'+(counts[s]||0)+'</i></button>'; }).join('');
+  var isO = S.tab === 'orders';
+  var f = rows.filter(function(r){
+    if (S.status && r.status !== S.status) return false;
+    if (!q) return true;
+    return [r.id, r.name, r.phone, r.city, r.np, r.summary, r.ttn, r.order, r.fromCalc, isO ? payInfo(r.paid, r.total).t : ''].join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+  var h = '<div class="row head"><div>Номер</div><div>Дата</div><div>Клієнт</div><div>Склад</div><div>Шт</div><div style="text-align:right">Сума</div><div>Статус</div></div>';
+  if (!f.length) h += '<div class="empty">'+(rows.length ? 'Нічого не знайдено' : (isO ? 'Замовлень ще немає' : 'Прорахунків ще немає'))+'</div>';
+  f.forEach(function(r){
+    var extra = isO ? (r.ttn ? '<div class="sm">ТТН '+esc(r.ttn)+'</div>' : (r.fromCalc ? '<div class="sm">з '+esc(r.fromCalc)+'</div>' : ''))
+                    : (r.order ? '<div class="sm">→ '+esc(r.order)+'</div>' : '');
+    h += '<div class="row" data-id="'+esc(r.id)+'">' +
+      '<div><div class="id">'+esc(r.id)+'</div>'+extra+'</div>' +
+      '<div class="sm">'+esc(String(r.date).split(',')[0])+'</div>' +
+      '<div><div>'+esc(r.name||'—')+'</div><div class="sm">'+esc([r.phone, r.city].filter(Boolean).join(' · '))+'</div></div>' +
+      '<div class="sm" title="'+esc(r.summary)+'">'+esc(String(r.summary||'').split('\n').join(' · '))+'</div>' +
+      '<div>'+esc(r.pcs||'')+'</div>' +
+      '<div class="sum">'+money(r.total)+(isO ? (function(){ var pi = payInfo(r.paid, r.total); return '<div class="paid-s" style="color:'+pi.c+'">'+money(r.paid).replace(/\u00a0грн/,'')+' / '+money(r.total)+'</div>'; })() : '')+'</div>' +
+      '<div>'+pill(r.status)+'</div></div>';
+  });
+  $('list').innerHTML = h;
+}
+document.querySelector('.tabs').onclick = function(e){ var t = e.target.closest('.tab'); if (!t) return; S.tab = t.dataset.tab; S.status = ''; render(); };
+$('statuses').onclick = function(e){ var c = e.target.closest('.chip'); if (!c) return; S.status = c.dataset.st; render(); };
+$('q').oninput = render;
+$('list').onclick = function(e){ var r = e.target.closest('.row[data-id]'); if (r) openRec(S.tab, r.dataset.id); };
+
+/* ---------- деталі ---------- */
+function openRec(type, id){
+  S.editClient = false;
+  $('drawer').classList.remove('hide');
+  $('panel').innerHTML = '<div class="panel-h"><h2>'+esc(id)+'</h2><button class="x" data-close>×</button></div><div class="spin">Завантаження…</div>';
+  run('apiGet', S.pw, type, id).then(function(d){ S.cur = { type:type, d:d }; renderRec(); })
+    .catch(function(e){ $('panel').innerHTML = '<div class="panel-h"><h2>'+esc(id)+'</h2><button class="x" data-close>×</button></div><div class="empty">Помилка: '+esc(e.message||e)+'</div>'; });
+}
+function renderRec(){
+  var t = S.cur.type, d = S.cur.d, isO = t === 'orders';
+  var opts = statusesFor(t).map(function(s){ return '<option'+(s===d.status?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
+  var h = '<div class="panel-h"><h2>'+(isO?'Замовлення ':'Прорахунок ')+esc(d.id)+'</h2>' +
+    '<select id="st" style="width:auto">'+opts+'</select><button class="x" data-close>×</button></div><div class="pbody">';
+  h += '<div class="card"><div class="actions">';
+  if (isO) h += '<button class="btn pri" id="toProd">🏭 Передача на виробництво</button>';
+  else h += d.orderRef ? '<button class="btn sec" data-open-order="'+esc(d.orderRef)+'">Відкрити замовлення '+esc(d.orderRef)+'</button>'
+                       : '<button class="btn pri" id="convert">✓ Перетворити в замовлення</button>';
+  if (d.kpUrl) h += '<a class="btn sec" href="'+esc(d.kpUrl)+'" target="_blank" style="text-decoration:none">📄 PDF КП</a>';
+  if (d.prodUrl) h += '<a class="btn sec" href="'+esc(d.prodUrl)+'" target="_blank" style="text-decoration:none">🏭 Виробниче завдання</a>';
+  if (d.folderUrl) h += '<a class="btn sec" href="'+esc(d.folderUrl)+'" target="_blank" style="text-decoration:none">📁 Папка з файлами</a>';
+  h += '</div>' + (d.filesDeleted ? '<div style="margin-top:10px;font-size:13px;color:var(--muted)">🧹 Файли цього запису видалено автоочищенням '+esc(d.filesDeleted)+(isO ? ' (PDF виробничого завдання збережено)' : '')+'.</div>' : '') + '</div>';
+  if (isO){
+    var pi = payInfo(d.paid, d.total);
+    h += '<div class="card"><div style="display:flex;align-items:center;margin-bottom:4px"><h3 style="margin:0;flex:1">Оплата</h3><span class="pill" style="background:'+pi.bg+';color:'+pi.c+'">'+pi.t+'</span></div>' +
+      '<div class="pay"><span class="big">'+money(d.paid||0)+' / '+money(d.total)+'</span>' + (pi.pct && pi.pct < 100 ? '<span style="color:var(--muted)">'+pi.pct+'% · залишок '+money((+d.total||0)-(+d.paid||0))+'</span>' : '') + '</div>' +
+      '<div class="bar-p"><i style="width:'+pi.pct+'%;background:'+pi.c+'"></i></div>' +
+      '<div class="actions" style="align-items:center">' +
+        '<input id="pay-v" type="number" min="0" step="0.01" value="'+(+d.paid||0)+'" style="width:140px"> <span>грн</span>' +
+        '<button class="btn dark" id="pay-save">Зберегти</button>' +
+        '<button class="btn sec" data-pay="0">0</button><button class="btn sec" data-pay="50">50%</button><button class="btn sec" data-pay="100">100%</button>' +
+      '</div>' +
+      ((d.payments||[]).length ? '<div style="margin-top:8px;font-size:12px;color:var(--muted)">Історія: ' + d.payments.slice(-5).reverse().map(function(x){ return esc(x.at)+' → '+money(x.paid); }).join(' · ') + '</div>' : '') +
+      '</div>';
+  }
+  if (S.editClient){
+    h += '<div class="card"><h3>Клієнт і доставка — редагування</h3>' +
+      '<div class="grid2"><div><label class="f">ПІБ</label><input id="c-name" value="'+esc(d.name||'')+'"></div>' +
+      '<div><label class="f">Телефон</label><input id="c-phone" type="tel" value="'+esc(d.phone||'')+'"></div></div>' +
+      '<div class="grid2"><div><label class="f">Місто</label><input id="c-city" value="'+esc(d.city||'')+'"></div>' +
+      '<div><label class="f">Відділення НП</label><input id="c-np" value="'+esc(d.np||'')+'" placeholder="№25 або поштомат №1234"></div></div>' +
+      '<label class="f">Telegram / Viber / e-mail</label><input id="c-contact" value="'+esc(d.contact||'')+'">' +
+      '<div class="err" id="c-err"></div>' +
+      '<div class="actions" style="margin-top:12px"><button class="btn pri" id="c-save">Зберегти</button><button class="btn sec" id="c-cancel">Скасувати</button></div></div>';
+  } else {
+    h += '<div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1">Клієнт і доставка</h3><button class="btn sec" id="c-edit" style="padding:6px 12px">✎ Редагувати</button></div><div class="kv">' +
+      '<div class="k">ПІБ</div><div>'+esc(d.name||'—')+'</div>' +
+      '<div class="k">Телефон</div><div>'+(d.phone ? '<a href="tel:'+esc(String(d.phone).replace(/[^\d+]/g,''))+'">'+esc(d.phone)+'</a>' : '—')+'</div>' +
+      '<div class="k">Місто</div><div>'+esc(d.city||'—')+'</div>' +
+      '<div class="k">Відділення НП</div><div>'+esc(d.np||'—')+'</div>' +
+      '<div class="k">Контакт</div><div>'+esc(d.contact||'—')+'</div>' +
+      '<div class="k">Дата</div><div>'+esc(d.date||'')+'</div>' +
+      (d.fromCalc ? '<div class="k">Створено з КП</div><div>'+esc(d.fromCalc)+'</div>' : '') +
+      (d.link ? '<div class="k">Посилання клієнта</div><div><a href="'+esc(d.link)+'" target="_blank">'+esc(d.link)+'</a></div>' : '') +
+      (d.comment ? '<div class="k">Коментар</div><div>'+esc(d.comment)+'</div>' : '') +
+      '</div></div>';
+  }
+  if (isO && (d.ttn || d.production)){
+    var p = d.production || {};
+    h += '<div class="card"><h3>Виробництво</h3><div class="kv">' +
+      '<div class="k">ТТН</div><div><b>'+esc(d.ttn||p.ttn||'—')+'</b></div>' +
+      '<div class="k">Термін</div><div>'+esc(d.deadline||p.deadline||'—')+'</div>' +
+      (p.note ? '<div class="k">Примітка</div><div>'+esc(p.note)+'</div>' : '') + '</div></div>';
+  }
+  h += '<div class="card"><h3>Позиції ('+(d.items||[]).length+')</h3>';
+  (d.items||[]).forEach(function(x){
+    h += '<div class="item"><div>'+(x.img ? '<img src="'+x.img+'" alt="">' : (x.mockupUrl ? '<a href="'+esc(x.mockupUrl)+'" target="_blank">візуалізація</a>' : ''))+'</div><div>' +
+      '<h4>'+x.n+'. '+esc(x.product)+'</h4><div style="color:var(--muted)">Колір: '+esc(x.color)+'</div>' +
+      '<table class="z"><tr><th>Зона</th><th>Нанесення</th><th>Формат</th><th>Макет</th></tr>' +
+      ((x.zoneList||[]).length ? x.zoneList.map(function(z){ return '<tr><td>'+esc(z.zone)+'</td><td>'+esc(z.method)+'</td><td>'+esc(z.size)+' <span style="color:var(--muted)">'+esc(z.dims)+'</span></td><td>'+esc(z.file||'—')+(z.dpi?' <span style="color:var(--muted)">'+z.dpi+' dpi</span>':'')+'</td></tr>'; }).join('')
+                               : '<tr><td colspan="4">'+esc(x.zones)+'</td></tr>') +
+      '</table>' +
+      '<div><b>'+x.qty+' шт</b>'+(x.sizes ? ' · '+esc(x.sizes) : ' · <span style="color:var(--muted)">розміри не вказані</span>')+'</div>' +
+      '<div style="margin-top:4px">'+money(x.unit)+' × '+x.qty+' = <b>'+money(x.sum)+'</b>'+(x.tierQty > x.qty ? ' <span style="color:var(--muted)">(ціна за тиражем '+x.tierQty+' шт)</span>' : '')+'</div>' +
+      '</div></div>';
+  });
+  if (d.designFee) h += '<div style="margin-top:10px">Розробка макету: '+money(d.designFee)+'</div>';
+  h += '<div class="tot"><span>Разом</span><span>'+money(d.total)+'</span></div></div>';
+  if ((d.files||[]).length){
+    h += '<div class="card"><h3>Файли макетів</h3>' + d.files.map(function(f){
+      return '<div>📎 '+(f.url ? '<a href="'+esc(f.url)+'" target="_blank">'+esc(f.name)+'</a>' : esc(f.name))+' <span style="color:var(--muted);font-size:12.5px">'+esc((f.usedIn||[]).join(', '))+'</span></div>';
+    }).join('') + '</div>';
+  }
+  $('panel').innerHTML = h + '</div>';
+}
+$('drawer').onclick = function(e){
+  if (e.target.id === 'drawer' || e.target.closest('[data-close]')){ $('drawer').classList.add('hide'); return; }
+  if (e.target.id === 'toProd') return prodForm();
+  if (e.target.id === 'c-edit'){ S.editClient = true; renderRec(); var i = $('c-name'); if (i) i.focus(); return; }
+  if (e.target.id === 'c-cancel'){ S.editClient = false; renderRec(); return; }
+  if (e.target.id === 'c-save') return saveClient(e.target);
+  var pb = e.target.closest('[data-pay]');
+  if (pb){ var t = +S.cur.d.total || 0; return savePaid(pb, Math.round(t * (+pb.dataset.pay) / 100 * 100) / 100); }
+  if (e.target.id === 'pay-save') return savePaid(e.target, +$('pay-v').value || 0);
+  if (e.target.id === 'convert') return convert(e.target);
+  var oo = e.target.closest('[data-open-order]'); if (oo){ S.tab = 'orders'; render(); openRec('orders', oo.dataset.openOrder); }
+};
+$('drawer').onchange = function(e){
+  if (e.target.id !== 'st') return;
+  var st = e.target.value, c = S.cur;
+  run('apiSetStatus', S.pw, c.type, c.d.id, st).then(function(){
+    c.d.status = st; S.data[c.type].forEach(function(r){ if (r.id === c.d.id) r.status = st; }); render(); toast('Статус: ' + st);
+  }).catch(function(err){ toast('Помилка: ' + (err.message||err)); });
+};
+function savePaid(btn, amount){
+  var c = S.cur; btn.disabled = true;
+  run('apiSetPaid', S.pw, c.d.id, amount).then(function(v){
+    c.d.paid = v; c.d.payments = (c.d.payments||[]).concat([{ at:new Date().toLocaleString('uk-UA').slice(0,17), paid:v }]);
+    S.data.orders.forEach(function(r){ if (r.id === c.d.id) r.paid = v; });
+    renderRec(); render(); toast('Оплата: ' + money(v) + ' / ' + money(c.d.total));
+  }).catch(function(e){ toast('Помилка: ' + (e.message||e)); btn.disabled = false; });
+}
+function saveClient(btn){
+  var c = S.cur, f = { name:$('c-name').value, phone:$('c-phone').value, city:$('c-city').value, np:$('c-np').value, contact:$('c-contact').value };
+  btn.disabled = true; btn.textContent = 'Зберігаємо…';
+  run('apiUpdateClient', S.pw, c.type, c.d.id, f).then(function(){
+    ['name','phone','city','np','contact'].forEach(function(k){ c.d[k] = String(f[k]).trim(); });
+    S.data[c.type].forEach(function(r){ if (r.id === c.d.id){ r.name = c.d.name; r.phone = c.d.phone; r.city = c.d.city; r.np = c.d.np; } });
+    S.editClient = false; renderRec(); render(); toast('Дані клієнта збережено');
+  }).catch(function(e){ $('c-err').textContent = 'Помилка: ' + (e.message||e); btn.disabled = false; btn.textContent = 'Зберегти'; });
+}
+function convert(btn){
+  btn.disabled = true; btn.textContent = 'Створюємо замовлення…';
+  run('apiConvert', S.pw, S.cur.d.id).then(function(newId){
+    toast('Створено замовлення ' + newId);
+    return load().then(function(){ S.tab = 'orders'; render(); openRec('orders', newId); });
+  }).catch(function(e){ toast('Помилка: ' + (e.message||e)); btn.disabled = false; btn.textContent = '✓ Перетворити в замовлення'; });
+}
+
+/* ---------- передача на виробництво ---------- */
+function prodForm(){
+  var d = S.cur.d, p = d.production || {};
+  var dl = p.deadlineRaw || '';
+  $('mbox').innerHTML = '<h3>Передача на виробництво</h3><div style="color:var(--muted);font-size:13px">Замовлення '+esc(d.id)+' · сформується PDF «Виробниче завдання» в папці замовлення</div>' +
+    '<label class="f">Номер ТТН *</label><input id="f-ttn" inputmode="numeric" placeholder="20450000000000" value="'+esc(d.ttn||p.ttn||'')+'">' +
+    '<label class="f">Термін виготовлення (необовʼязково)</label><input id="f-deadline" type="date" value="'+esc(dl)+'">' +
+    '<label class="f">Примітка для виробництва (необовʼязково)</label><textarea id="f-note">'+esc(p.note||'')+'</textarea>' +
+    '<div class="err" id="f-err"></div>' +
+    '<div class="actions" style="margin-top:14px"><button class="btn pri" id="f-go">Сформувати і передати</button><button class="btn sec" id="f-cancel">Скасувати</button></div>' +
+    '<div id="f-res"></div>';
+  $('modal').classList.remove('hide');
+  $('f-cancel').onclick = function(){ $('modal').classList.add('hide'); };
+  $('f-go').onclick = function(){
+    var ttn = $('f-ttn').value.trim();
+    if (!ttn){ $('f-err').textContent = 'Вкажіть номер ТТН'; return; }
+    var raw = $('f-deadline').value, f = {
+      ttn: ttn, deadline: raw ? raw.split('-').reverse().join('.') : '', deadlineRaw: raw, note: $('f-note').value.trim()
+    };
+    var btn = this; btn.disabled = true; btn.textContent = 'Формуємо PDF…'; $('f-err').textContent = '';
+    run('apiProduction', S.pw, d.id, f).then(function(r){
+      d.status = 'На виробництві'; d.ttn = ttn; d.deadline = f.deadline; d.production = f; d.prodUrl = r.url;
+      S.data.orders.forEach(function(x){ if (x.id === d.id){ x.status = d.status; x.ttn = ttn; } });
+      S.lastHtml = r.html;
+      $('f-res').innerHTML = '<div class="card" style="margin-top:14px;background:#e3f5ea;border-color:#bfe5cd">✓ Передано на виробництво.<div class="actions" style="margin-top:8px">' +
+        '<a class="btn dark" href="'+esc(r.url)+'" target="_blank" style="text-decoration:none">Відкрити PDF</a><button class="btn sec" id="f-print">🖨 Друкувати</button></div></div>';
+      $('f-print').onclick = printProd;
+      btn.textContent = 'Готово'; render(); renderRec();
+    }).catch(function(e){ $('f-err').textContent = 'Помилка: ' + (e.message||e); btn.disabled = false; btn.textContent = 'Сформувати і передати'; });
+  };
+}
+function printProd(){
+  var w = window.open('', '_blank'); if (!w){ toast('Дозвольте спливаючі вікна для друку'); return; }
+  w.document.write(S.lastHtml); w.document.close(); w.focus(); setTimeout(function(){ w.print(); }, 500);
+}
+$('modal').onclick = function(e){ if (e.target.id === 'modal') $('modal').classList.add('hide'); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('modal').classList.add('hide'); $('drawer').classList.add('hide'); } });
+
+/* ---------- очищення Диска ---------- */
+$('cleanBtn').onclick = function(){
+  $('mbox').innerHTML = '<h3>Очищення Google Диска</h3><div class="spin">Рахуємо…</div>';
+  $('modal').classList.remove('hide');
+  run('apiCleanupInfo', S.pw).then(function(r){
+    var R = r.rules, p = r.preview;
+    $('mbox').innerHTML = '<h3>Очищення Google Диска</h3>' +
+      '<div style="font-size:13.5px;margin:8px 0 12px">' +
+      '• КП, що <b>не стали замовленням</b> — файли видаляються через <b>'+R.CALC_DAYS+' дн.</b><br>' +
+      '• Замовлення зі статусом <b>'+esc(R.ORDER_DONE.join(', '))+'</b> — макети видаляються через <b>'+R.ORDER_DAYS+' дн.</b>'+(R.KEEP_PRODUCTION_PDF?' (PDF виробничого завдання лишається)':'')+'<br>' +
+      '• Замовлення в роботі не чіпаються. Записи в таблиці лишаються. Файли йдуть у Кошик Диска (30 днів можна відновити).</div>' +
+      '<div class="card" style="margin:0 0 12px">Автоочищення щоночі: <b style="color:'+(r.auto?'var(--ok)':'var(--bad)')+'">'+(r.auto?'увімкнено':'вимкнено')+'</b>' +
+      (r.auto ? '' : '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">Щоб увімкнути: в Apps Script виберіть функцію <b>setupCleanup</b> → ▶ Виконати.</div>') + '</div>' +
+      '<div>Зараз під правила підпадає: <b>'+p.calcs+'</b> КП, <b>'+p.orders+'</b> замовл. — '+p.files+' файлів, ≈'+p.mb+' МБ</div>' +
+      '<div class="actions" style="margin-top:14px"><button class="btn pri" id="cl-go"'+((p.calcs+p.orders)?'':' disabled')+'>Очистити зараз</button><button class="btn sec" id="cl-x">Закрити</button></div><div id="cl-res"></div>';
+    $('cl-x').onclick = function(){ $('modal').classList.add('hide'); };
+    $('cl-go').onclick = function(){
+      var b = this; b.disabled = true; b.textContent = 'Очищуємо…';
+      run('apiCleanupRun', S.pw).then(function(x){ $('cl-res').innerHTML = '<div class="card" style="margin-top:12px;background:#e3f5ea;border-color:#bfe5cd">✓ Видалено файлів: '+x.files+' (≈'+x.mb+' МБ) з '+x.calcs+' КП і '+x.orders+' замовл.</div>'; b.textContent = 'Готово'; })
+        .catch(function(e){ $('cl-res').innerHTML = '<div class="err">Помилка: '+esc(e.message||e)+'</div>'; b.disabled = false; b.textContent = 'Очистити зараз'; });
+    };
+  }).catch(function(e){ $('mbox').innerHTML = '<h3>Очищення Google Диска</h3><div class="err">Помилка: '+esc(e.message||e)+'</div><div class="actions" style="margin-top:12px"><button class="btn sec" onclick="document.getElementById(\'modal\').classList.add(\'hide\')">Закрити</button></div>'; });
+};
+
+/* ---------- старт ---------- */
+(function(){ var saved = ''; try { saved = sessionStorage.getItem('pc_pw') || ''; } catch(e){} if (saved) login(saved); })();
+</script>
+</body>
+</html>
