@@ -253,7 +253,9 @@ var CONFIG = {
   // Живі ціни з Google Таблиці: посилання на вкладку «Сайт (ціни)», опубліковану як CSV
   // (Файл → Поділитися → Опублікувати в Інтернеті → вкладка «Сайт (ціни)» → CSV).
   // Якщо порожньо або таблиця недоступна — використовуються ціни, записані нижче.
-  pricesUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRIPzVCrpHFXHfGxYIGeUhRBozY_Q4nmVKb1WR8fJSbQ40mYYr9OuCf9tczFLFNQrkdz6OdEUlYePvJ/pub?gid=596822799&single=true&output=csv',
+  // ціни: лист «Сайт (ціни)» таблиці-прайсу, віддає Apps Script (webhookUrl + ?action=prices); запасний — старий опублікований CSV
+  pricesUrl: 'https://script.google.com/macros/s/AKfycbxcIza5pMnZ-r-VWeVCblqEwdah1y4RIx2THCaBlV-DTilJZOg8Y8RGviKu2vxD_N4Gqw/exec?action=prices',
+  pricesFallbackUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRIPzVCrpHFXHfGxYIGeUhRBozY_Q4nmVKb1WR8fJSbQ40mYYr9OuCf9tczFLFNQrkdz6OdEUlYePvJ/pub?gid=596822799&single=true&output=csv',
   // Куди надсилати заявку (заповніть хоча б одне):
   webhookUrl: 'https://script.google.com/macros/s/AKfycbxcIza5pMnZ-r-VWeVCblqEwdah1y4RIx2THCaBlV-DTilJZOg8Y8RGviKu2vxD_N4Gqw/exec',                   // URL Google Apps Script (див. apps-script.gs) — заявки + файли в Google Drive
   email: '',                        // напр. 'orders@yourbrand.com'
@@ -981,10 +983,10 @@ function itemData(it, i){
     var art = it.art[a.id], q = artQuality(it, a.id);
     return a.name+': '+methodName(a.method)+' '+a.size+' ('+CONFIG.formats[a.size]+')' + (art ? ' — макет «'+art.name+'»'+(q&&q.dpi?' ('+q.dpi+' dpi)':'') : '');
   });
-  return { n:i+1, product:P.name+' ('+P.note+')', color:colorOf(it)[0], zones:zones.join('; ')||'без нанесення',
+  return { n:i+1, key:it.product, product:P.name+' ('+P.note+')', color:colorOf(it)[0], zones:zones.join('; ')||'без нанесення',
            qty:it.qty, tierQty:s.tq, sizes:sizesText(it), unit:s.r.unit, sum:Math.round(s.sum*100)/100,
            zoneList: activeZones(it).map(function(a){ var art = it.art[a.id], q = artQuality(it, a.id);
-             return { zone:a.name, method:methodName(a.method), size:a.size, dims:CONFIG.formats[a.size], file: art ? art.name : '', dpi: q && q.dpi ? q.dpi : '' }; }),
+             return { zone:a.name, m:a.method, st: a.method === 'emb' ? CONFIG.embroidery.stitches[a.size] : undefined, method:methodName(a.method), size:a.size, dims:CONFIG.formats[a.size], file: art ? art.name : '', dpi: q && q.dpi ? q.dpi : '' }; }),
            lines: s.r.lines.map(function(l){ return [l[0], Math.round(l[1]*100)/100]; }) };
 }
 function orderData(prefix){
@@ -1264,11 +1266,15 @@ function applyPrices(rows){
   return applied;
 }
 function loadPrices(){
-  if (!CONFIG.pricesUrl) return;
-  var url = CONFIG.pricesUrl + (CONFIG.pricesUrl.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
-  fetch(url, { cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function(t){ var n = applyPrices(parseCSV(t)); if (n){ renderAll(); } console.log('[конструктор] цін з таблиці:', n); })
-    .catch(function(e){ console.warn('[конструктор] не вдалося завантажити ціни з таблиці, використовуються вбудовані', e); });
+  var urls = [CONFIG.pricesUrl, CONFIG.pricesFallbackUrl].filter(Boolean);
+  (function next(i){
+    if (i >= urls.length){ console.warn('[конструктор] ціни з таблиці не завантажились, використовуються вбудовані'); return; }
+    var url = urls[i] + (urls[i].indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+    fetch(url, { cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(t){ var n = applyPrices(parseCSV(t)); if (!n) throw new Error('у відповіді немає цін');
+        renderAll(); console.log('[конструктор] цін з таблиці:', n, i ? '(запасне джерело)' : ''); })
+      .catch(function(e){ console.warn('[конструктор] джерело цін ' + (i+1) + ' недоступне:', e.message || e); next(i + 1); });
+  })(0);
 }
 
 /* ---------- додаткові фото (photos-extra.js поруч з index.html) ---------- */
