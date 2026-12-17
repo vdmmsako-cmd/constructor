@@ -254,7 +254,9 @@ function renderRec(){
     '<div class="mrg-box"><div><div class="big" style="color:'+mColor(M.pct)+'">'+String(M.pct).replace('.', ',')+'%</div><div class="lbl">% маржі</div></div>' +
     '<div><div class="big">'+money(M.sum)+'</div><div class="lbl">сума маржі</div></div>' +
     '<div><div class="big" style="font-weight:600">'+money(M.cost)+'</div><div class="lbl">собівартість</div></div></div>' +
-    '<div style="margin-top:8px;font-size:12px;color:var(--muted)">За собівартістю з прайсу на '+esc(M.at||'—')+'. Розробка макету в маржу не входить.' +
+    '<div style="margin-top:8px;font-size:12px;color:var(--muted)">За собівартістю з прайсу на '+esc(M.at||'—')+'. ' +
+      (M.design ? 'Робота дизайнера '+money(M.design.price)+'/шт (собівартість '+money(M.design.cost)+') входить у ціну виробів, '+M.units+' шт у замовленні. ' : (M.units == null ? 'Розробка макету в маржу не входить (запис порахований за старим правилом — натисніть «Перерахувати»). ' : '')) +
+      (M.fee ? 'Розробку макету для вишивки '+money(M.fee)+' враховано' + (M.feeCost ? ' (собівартість '+money(M.feeCost)+').' : '.') : '') +
       (M.missing ? ' <b style="color:#c0392b">Для '+M.missing+' поз. собівартості в прайсі немає — їх не враховано.</b>' : '') + '</div>'
     : '<div style="color:var(--muted)">Не вдалося порахувати: немає собівартості в прайсі.</div>') +
     '<div style="margin-top:10px"><button class="btn sec" id="m-recalc">↻ Перерахувати за поточною собівартістю</button></div></div>';
@@ -310,7 +312,7 @@ function renderRec(){
       '</table>' +
       '<div><b>'+x.qty+' шт</b>'+(x.sizes ? ' · '+esc(x.sizes) : ' · <span style="color:var(--muted)">розміри не вказані</span>')+'</div>' +
       '<div style="margin-top:4px">'+money(x.unit)+' × '+x.qty+' = <b>'+money(x.sum)+'</b>'+(x.tierQty > x.qty ? ' <span style="color:var(--muted)">(ціна за тиражем '+x.tierQty+' шт)</span>' : '')+'</div>' +
-      (x.margin != null ? '<div style="margin-top:4px;font-size:13px">Собівартість '+money(x.cost)+'/шт · <b style="color:'+mColor(x.marginPct)+'">'+mText(x.margin, x.marginPct)+'</b></div>'
+      (x.margin != null ? '<div style="margin-top:4px;font-size:13px">Собівартість '+money(x.cost)+'/шт' + (x.design ? ' <span style="color:var(--muted)">(у т.ч. робота дизайнера '+money(x.design.cost)+'; у ціні — '+money(x.design.price)+'/шт)</span>' : '') + ' · <b style="color:'+mColor(x.marginPct)+'">'+mText(x.margin, x.marginPct)+'</b></div>'
                         : (d.margin ? '<div style="margin-top:4px;font-size:13px;color:#c0392b">Собівартості цього виробу немає в прайсі</div>' : '')) +
       '</div></div>';
   });
