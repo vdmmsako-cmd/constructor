@@ -213,7 +213,7 @@
         <div class="f2"><input id="pc-city" placeholder="Місто" autocomplete="address-level2"><input id="pc-np" placeholder="Відділення НП (№)" inputmode="numeric"></div>
         <input id="pc-contact" placeholder="Telegram / Viber / e-mail">
         <input id="pc-link" placeholder="Посилання на макети (якщо файли великі)">
-        <label class="chk"><input type="checkbox" id="pc-design"><span>Потрібна розробка макету <span id="pc-dfee" style="color:var(--muted)"></span></span></label>
+        <label class="chk"><input type="checkbox" id="pc-design"><span><span id="pc-dlbl">Розробка макету для вишивки</span> <span id="pc-dfee" style="color:var(--muted)"></span></span></label>
         <textarea id="pc-comment" placeholder="Коментар: терміни, побажання…"></textarea>
       </div>
       <button class="btn pri" type="button" id="pc-send">Надіслати заявку</button>
@@ -659,9 +659,12 @@ function calc(it, tierQty){
   return { unit: Math.round(unit*100)/100, lines: lines, ti: ti, active: act };
 }
 function itemSum(it, idx){ var tq = tierQtyFor(it, idx), r = calc(it, tq); return { r:r, tq:tq, sum: r.unit * it.qty }; }
+// розробка макету (300 грн) — лише для вишивки: без вишивки в замовленні галочка неактивна
+function cartHasEmb(){ return cart.some(function(it){ return activeZones(it).some(function(a){ return a.method === 'emb'; }); }); }
+function designOn(){ return $('pc-design').checked && cartHasEmb(); }
 function cartTotal(){
   var t = 0; cart.forEach(function(it,i){ t += itemSum(it,i).sum; });
-  return t + ($('pc-design').checked ? CONFIG.designFee : 0);
+  return t + (designOn() ? CONFIG.designFee : 0);
 }
 
 /* ---------- якість макету ---------- */
@@ -877,8 +880,10 @@ function renderSummary(){
 /* ---------- кошик ---------- */
 function renderCart(){
   $('pc-cartn').textContent = cart.length || '';
-  var fee = $('pc-design').checked ? CONFIG.designFee : 0;
-  $('pc-dfee').textContent = '(+'+fmt(CONFIG.designFee)+', разово)';
+  var hasEmb = cartHasEmb(), fee = designOn() ? CONFIG.designFee : 0;
+  $('pc-design').disabled = !hasEmb;
+  $('pc-design').closest('label').style.opacity = hasEmb ? '' : '.5';
+  $('pc-dfee').textContent = hasEmb ? '(+'+fmt(CONFIG.designFee)+', разово)' : '— лише для замовлень з вишивкою';
   if (!cart.length){
     $('pc-cart').innerHTML = '<div class="empty">Тут зʼявляться позиції замовлення.<br>Налаштуйте виріб і натисніть «Додати в замовлення» — потім можна додати інший виріб, колір чи розміщення.</div>';
   } else {
@@ -896,7 +901,7 @@ function renderCart(){
           '<button type="button" data-cd="'+i+'" title="Дублювати (напр., інший колір)">⧉</button>' +
           '<button type="button" data-cr="'+i+'" title="Видалити">✕</button></div></div></div>';
     });
-    if (fee) h += '<div class="crow"><span>Розробка макету</span><span>'+fmt(fee)+'</span></div>';
+    if (fee) h += '<div class="crow"><span>Розробка макету для вишивки</span><span>'+fmt(fee)+'</span></div>';
     h += '<div class="crow"><span>Позицій: '+cart.length+' · виробів: '+pcs+' шт</span></div>';
     h += '<div class="ctot"><span>Разом до сплати</span><span class="v">'+fmt(cartTotal())+'</span></div>';
     $('pc-cart').innerHTML = h;
@@ -990,7 +995,7 @@ function itemData(it, i){
            lines: s.r.lines.map(function(l){ return [l[0], Math.round(l[1]*100)/100]; }) };
 }
 function orderData(prefix){
-  var items = orderItems(), fee = $('pc-design').checked ? CONFIG.designFee : 0;
+  var items = orderItems(), fee = designOn() ? CONFIG.designFee : 0;
   var list = items.map(itemData), total = fee; list.forEach(function(x){ total += x.sum; });
   var now = new Date(), pad = function(n){ return (n<10?'0':'')+n; };
   return {
@@ -1007,7 +1012,7 @@ function orderText(d){
   d.items.forEach(function(x){
     t += '\n' + x.n + '. ' + x.product + ', ' + x.color + '\n   ' + x.zones + '\n   ' + x.qty + ' шт' + (x.sizes ? ' (' + x.sizes + ')' : '') + ' × ' + fmt(x.unit) + ' = ' + fmt(x.sum) + '\n';
   });
-  if (d.designFee) t += '\nРозробка макету: ' + fmt(d.designFee) + '\n';
+  if (d.designFee) t += '\nРозробка макету для вишивки: ' + fmt(d.designFee) + '\n';
   t += '\nРАЗОМ: ' + fmt(d.total) + '\n';
   if (d.name || d.phone) t += '\nКлієнт: '+d.name+', '+d.phone+(d.contact?', '+d.contact:'')+'\n';
   if (d.city || d.np) t += 'Доставка: Нова пошта, '+[d.city, d.np ? 'відділення '+d.np : ''].filter(Boolean).join(', ')+'\n';
@@ -1095,7 +1100,7 @@ function kpHTML(d, imgs, logo){
       '</td></tr></table></div>';
   });
   h += '<table style="width:100%;border-collapse:collapse;margin-top:6px;page-break-inside:avoid">';
-  if (d.designFee) h += '<tr><td style="padding:4px 0">Розробка макету</td><td style="text-align:right">'+fmt(d.designFee)+'</td></tr>';
+  if (d.designFee) h += '<tr><td style="padding:4px 0">Розробка макету для вишивки</td><td style="text-align:right">'+fmt(d.designFee)+'</td></tr>';
   h += '<tr><td style="padding:10px 0;font-size:16px;font-weight:700;border-top:2px solid #1d2433">Разом до сплати</td><td style="text-align:right;font-size:22px;font-weight:800;border-top:2px solid #1d2433">'+fmt(d.total)+'</td></tr></table>';
   if (C0.kpNotes && C0.kpNotes.length) h += '<div style="margin-top:14px;font-size:11.5px;color:#6b7385;page-break-inside:avoid">' + C0.kpNotes.map(function(n){ return '• '+e(n); }).join('<br>') + '</div>';
   h += '<div style="margin-top:18px;font-size:11.5px;color:#6b7385;border-top:1px solid #e4e7ee;padding-top:8px">'+e(C0.name)+' · '+e(C0.phone)+(C0.site?' · '+e(C0.site):'')+'</div>';
