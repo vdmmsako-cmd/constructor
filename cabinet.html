@@ -83,6 +83,10 @@ table.z th{color:var(--muted);font-weight:500}
 .bar-p{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0 10px}
 .bar-p i{display:block;height:100%;border-radius:99px}
 .paid-s{font-size:12px;font-weight:600}
+.mrg{font-size:12px;font-weight:600}
+.mrg-box{display:flex;gap:22px;flex-wrap:wrap;align-items:baseline}
+.mrg-box .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.mrg-box .lbl{font-size:12px;color:var(--muted)}
 .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-top:6px}
 /* модалка */
 .modal{position:fixed;inset:0;background:rgba(20,24,33,.55);display:grid;place-items:center;z-index:20;padding:16px}
@@ -161,6 +165,8 @@ function payInfo(paid, total){
   if (paid > 0) return { t:'Частково', c:'#9a6b00', bg:'#fff7e0', pct: total ? Math.round(paid/total*100) : 0 };
   return { t:'Не оплачено', c:'#c2372e', bg:'#fde7e7', pct:0 };
 }
+function mColor(pct){ return pct == null ? 'var(--muted)' : pct < 10 ? '#c0392b' : pct < 20 ? '#9a6b00' : '#1f9d55'; }
+function mText(sum, pct){ return sum == null ? '' : 'маржа ' + money(sum) + ' · ' + String(pct).replace('.', ',') + '%'; }
 function pill(st){ var c = COLORS[st] || ['#f1f1f3','#6b7385']; return '<span class="pill" style="background:'+c[0]+';color:'+c[1]+'">'+esc(st||'—')+'</span>'; }
 
 /* ---------- вхід ---------- */
@@ -211,7 +217,8 @@ function render(){
       '<div><div>'+esc(r.name||'—')+'</div><div class="sm">'+esc([r.phone, r.city].filter(Boolean).join(' · '))+'</div></div>' +
       '<div class="sm" title="'+esc(r.summary)+'">'+esc(String(r.summary||'').split('\n').join(' · '))+'</div>' +
       '<div>'+esc(r.pcs||'')+'</div>' +
-      '<div class="sum">'+money(r.total)+(isO ? (function(){ var pi = payInfo(r.paid, r.total); return '<div class="paid-s" style="color:'+pi.c+'">'+money(r.paid).replace(/\u00a0грн/,'')+' / '+money(r.total)+'</div>'; })() : '')+'</div>' +
+      '<div class="sum">'+money(r.total)+(isO ? (function(){ var pi = payInfo(r.paid, r.total); return '<div class="paid-s" style="color:'+pi.c+'">'+money(r.paid).replace(/\u00a0грн/,'')+' / '+money(r.total)+'</div>'; })() : '') +
+        (r.margin != null ? '<div class="mrg" style="color:'+mColor(r.marginPct)+'">'+mText(r.margin, r.marginPct)+'</div>' : '')+'</div>' +
       '<div>'+pill(r.status)+'</div></div>';
   });
   $('list').innerHTML = h;
@@ -242,6 +249,15 @@ function renderRec(){
   if (d.prodUrl) h += '<a class="btn sec" href="'+esc(d.prodUrl)+'" target="_blank" style="text-decoration:none">🏭 Виробниче завдання</a>';
   if (d.folderUrl) h += '<a class="btn sec" href="'+esc(d.folderUrl)+'" target="_blank" style="text-decoration:none">📁 Папка з файлами</a>';
   h += '</div>' + (d.filesDeleted ? '<div style="margin-top:10px;font-size:13px;color:var(--muted)">🧹 Файли цього запису видалено автоочищенням '+esc(d.filesDeleted)+(isO ? ' (PDF виробничого завдання збережено)' : '')+'.</div>' : '') + '</div>';
+  var M = d.margin;
+  h += '<div class="card"><h3>Маржа</h3>' + (M ?
+    '<div class="mrg-box"><div><div class="big" style="color:'+mColor(M.pct)+'">'+String(M.pct).replace('.', ',')+'%</div><div class="lbl">% маржі</div></div>' +
+    '<div><div class="big">'+money(M.sum)+'</div><div class="lbl">сума маржі</div></div>' +
+    '<div><div class="big" style="font-weight:600">'+money(M.cost)+'</div><div class="lbl">собівартість</div></div></div>' +
+    '<div style="margin-top:8px;font-size:12px;color:var(--muted)">За собівартістю з прайсу на '+esc(M.at||'—')+'. Розробка макету в маржу не входить.' +
+      (M.missing ? ' <b style="color:#c0392b">Для '+M.missing+' поз. собівартості в прайсі немає — їх не враховано.</b>' : '') + '</div>'
+    : '<div style="color:var(--muted)">Не вдалося порахувати: немає собівартості в прайсі.</div>') +
+    '<div style="margin-top:10px"><button class="btn sec" id="m-recalc">↻ Перерахувати за поточною собівартістю</button></div></div>';
   if (isO){
     var pi = payInfo(d.paid, d.total);
     h += '<div class="card"><div style="display:flex;align-items:center;margin-bottom:4px"><h3 style="margin:0;flex:1">Оплата</h3><span class="pill" style="background:'+pi.bg+';color:'+pi.c+'">'+pi.t+'</span></div>' +
@@ -294,6 +310,8 @@ function renderRec(){
       '</table>' +
       '<div><b>'+x.qty+' шт</b>'+(x.sizes ? ' · '+esc(x.sizes) : ' · <span style="color:var(--muted)">розміри не вказані</span>')+'</div>' +
       '<div style="margin-top:4px">'+money(x.unit)+' × '+x.qty+' = <b>'+money(x.sum)+'</b>'+(x.tierQty > x.qty ? ' <span style="color:var(--muted)">(ціна за тиражем '+x.tierQty+' шт)</span>' : '')+'</div>' +
+      (x.margin != null ? '<div style="margin-top:4px;font-size:13px">Собівартість '+money(x.cost)+'/шт · <b style="color:'+mColor(x.marginPct)+'">'+mText(x.margin, x.marginPct)+'</b></div>'
+                        : (d.margin ? '<div style="margin-top:4px;font-size:13px;color:#c0392b">Собівартості цього виробу немає в прайсі</div>' : '')) +
       '</div></div>';
   });
   if (d.designFee) h += '<div style="margin-top:10px">Розробка макету: '+money(d.designFee)+'</div>';
@@ -315,6 +333,7 @@ $('drawer').onclick = function(e){
   if (pb){ var t = +S.cur.d.total || 0; return savePaid(pb, Math.round(t * (+pb.dataset.pay) / 100 * 100) / 100); }
   if (e.target.id === 'pay-save') return savePaid(e.target, +$('pay-v').value || 0);
   if (e.target.id === 'convert') return convert(e.target);
+  if (e.target.id === 'm-recalc') return recalcMargin(e.target);
   var oo = e.target.closest('[data-open-order]'); if (oo){ S.tab = 'orders'; render(); openRec('orders', oo.dataset.openOrder); }
 };
 $('drawer').onchange = function(e){
@@ -324,6 +343,15 @@ $('drawer').onchange = function(e){
     c.d.status = st; S.data[c.type].forEach(function(r){ if (r.id === c.d.id) r.status = st; }); render(); toast('Статус: ' + st);
   }).catch(function(err){ toast('Помилка: ' + (err.message||err)); });
 };
+function recalcMargin(btn){
+  var c = S.cur; btn.disabled = true;
+  run('apiRecalcMargin', S.pw, c.type, c.d.id).then(function(){
+    return run('apiGet', S.pw, c.type, c.d.id);
+  }).then(function(d){
+    c.d = d; S.data[c.type].forEach(function(r){ if (r.id === d.id && d.margin){ r.margin = d.margin.sum; r.marginPct = d.margin.pct; } });
+    renderRec(); render(); toast(d.margin ? 'Маржа: ' + mText(d.margin.sum, d.margin.pct) : 'Маржу не пораховано');
+  }).catch(function(err){ btn.disabled = false; toast('Помилка: ' + (err.message||err)); });
+}
 function savePaid(btn, amount){
   var c = S.cur; btn.disabled = true;
   run('apiSetPaid', S.pw, c.d.id, amount).then(function(v){
